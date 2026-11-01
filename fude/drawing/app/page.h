@@ -82,7 +82,8 @@ void fude_page_render(fude_page_input* _page, rde_window* _window);
 // Finishes what the pen (or a finger) was doing: a stroke, an erase, a lasso. Called when going to the background,
 // opening another canvas, or opening a screen over the page.
 void fude_page_let_go(fude_page_input* _page);
-// Called when a pen comes down anywhere: the pen writes from now on, so the hand goes off.
+// Called when a pen comes down on the page, or anywhere on a screen over it: the pen writes from now on, so the hand
+// goes off. A pen pressing the page's UI is left to the button it presses (the hand's own toggles it).
 void fude_page_pen_came(fude_page_input* _page);
 // Takes the zoom now as the zoom shown, so a canvas just loaded shows no toast for its zoom.
 void fude_page_zoom_seen(fude_page_input* _page);

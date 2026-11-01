@@ -1,5 +1,5 @@
 [core]
-version=0.5.14
+version=0.5.17
 flush_logs_immediately=true
 
 [window]

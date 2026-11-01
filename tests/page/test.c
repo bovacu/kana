@@ -2,8 +2,10 @@
 // write on (drawing/ink/canvas.c). A finger the system takes away (RDE_EVENT_TYPE_MOBILE_TOUCH_CANCELED: Android cancels
 // a resting hand's touch as the pen comes down, and every finger of an edge gesture) never comes up. The page followed
 // it for good: the next finger down made a pair with it and pinched the page against where it had been, and a finger
-// writing (the toolbar's hand) kept its state. It is let go now, as when a pen comes down. The rest of the app (its UI,
-// toolbar, documents, import) is not under test: stand-ins below.
+// writing (the toolbar's hand) kept its state. It is let go now, as when a pen comes down. A pen pressing the UI leaves
+// the hand alone, for the button pressed to decide: the hand's own press turned it off as the pen came down, and its
+// click then turned it back on, so a pen could never turn it off. The rest of the app (its UI, toolbar, documents,
+// import) is not under test: stand-ins below.
 #include "drawing/app/page.h"
 #include "drawing/app/app.h"
 #include "drawing/app/ui.h"
@@ -38,7 +40,8 @@ void       fude_pagemenu_open_context(fude_pagemenu* _menu, rde_vec_2F _screen, 
 b8         fude_toolbar_close_panels(fude_toolbar* _toolbar) { (void)_toolbar; return false; }
 void       fude_toolbar_pen_double_tap(fude_toolbar* _toolbar, u8 _action) { (void)_toolbar; (void)_action; }
 void       fude_toolbar_refresh(fude_toolbar* _toolbar) { (void)_toolbar; }
-b8         fude_ui_hit(const fude_ui* _ui, rde_vec_2F _screen) { (void)_ui; (void)_screen; return false; }   // (no UI over the page)
+static b8 on_ui = false;   // Whether the press is on the UI (the toolbar's hand, say); no UI over the page unless set.
+b8         fude_ui_hit(const fude_ui* _ui, rde_vec_2F _screen) { (void)_ui; (void)_screen; return on_ui; }
 
 // --- the app around the page: its canvas, ink and lasso real, its UI blank --------------------------------------
 static fude_canvas     canvas;
@@ -58,6 +61,7 @@ static void fresh(b8 _finger_writes) {
     app.ui            = &ui;
     app.finger_writes = _finger_writes;
     page.app          = &app;
+    on_ui             = false;
 }
 
 // Finger _finger's event of _type at (_x, _y), screen space.
@@ -70,6 +74,26 @@ static void finger(RDE_EVENT_TYPE_ _type, u64 _finger, i32 _x, i32 _y) {
     _e.data.mobile_event_data.moved_touch_position = (rde_vec_2I){ _x, _y };
     _e.data.mobile_event_data.end_touch_position   = (rde_vec_2I){ _x, _y };
     fude_page_event(&page, &_e);
+}
+
+// The pen's event of _type at (_x, _y), screen space.
+static void pen(RDE_EVENT_TYPE_ _type, f32 _x, f32 _y) {
+    rde_event _e;
+    rde_memset(&_e, 0, sizeof(_e));
+    _e.type                         = _type;
+    _e.data.pen_event_data.position = (rde_vec_2F){ _x, _y };
+    _e.data.pen_event_data.down     = _type == RDE_EVENT_TYPE_PEN_DOWN;
+    fude_page_event(&page, &_e);
+}
+
+// The pen taps the toolbar's hand: the page gets the pen's down and up, and the UI the click that follows them, which
+// toggles the hand as the toolbar's callback does (toolbar.c: fude_toolbar_on_finger).
+static void pen_taps_hand(void) {
+    on_ui = true;
+    pen(RDE_EVENT_TYPE_PEN_DOWN, 400.0f, 0.0f);
+    pen(RDE_EVENT_TYPE_PEN_UP, 400.0f, 0.0f);
+    fude_app_set_finger_writes(&app, !app.finger_writes);
+    on_ui = false;
 }
 
 int main(int _argc, char** _argv) {
@@ -124,6 +148,22 @@ int main(int _argc, char** _argv) {
     }
     finger(RDE_EVENT_TYPE_MOBILE_TOUCH_MOVED, 1u, 30, 0);
     CHECK(canvas.view.offset.x > 29.0f && canvas.view.offset.x < 31.0f);
+
+    // The pen taps the toolbar's hand on, then off: it is off after the second tap (before: the pen's press turned it
+    // off and the click back on, so it stayed on, and showed as chosen, until the pen next came down off the hand).
+    fresh(false);
+    pen_taps_hand();
+    CHECK(app.finger_writes);
+    pen_taps_hand();
+    CHECK(!app.finger_writes);
+    // With the hand on, the pen coming down on the page still turns it off: the pen writes from now on (a stroke, in
+    // an ink made for it).
+    fresh(true);
+    fude_ink_init(&ink);
+    pen(RDE_EVENT_TYPE_PEN_DOWN, 0.0f, 0.0f);
+    CHECK(!app.finger_writes);
+    pen(RDE_EVENT_TYPE_PEN_UP, 0.0f, 0.0f);
+    fude_ink_destroy(&ink);
 
     if(fails == 0) {
         printf("ALL PASSED\n");

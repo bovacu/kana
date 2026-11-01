@@ -597,7 +597,6 @@ RDE_INTERNAL void fude_zoom_page_fingers_let_go(fude_zoom_page* _page) {
 RDE_INTERNAL void fude_zoom_page_event_pen_down(fude_zoom_page* _page, rde_event* _event, fude_app* _app, fude_ui* _ui, fude_ink* _cap) {
     const rde_event_pen* _pen    = &_event->data.pen_event_data;
     const rde_vec_2F     _screen = _pen->position;
-    fude_page_pen_came(_app->page);
     _cap->pen_seen    = true;
     _cap->eraser      = _pen->eraser;
     _cap->sample_time = (f64)_event->time_stamp * 1e-9;
@@ -606,9 +605,10 @@ RDE_INTERNAL void fude_zoom_page_event_pen_down(fude_zoom_page* _page, rde_event
         return;
     }
     if(fude_ui_hit(_ui, _screen)) {
-        _page->pen_on_ui = true;
+        _page->pen_on_ui = true;   // Its button decides (were the hand turned off here, its own click would turn it back on).
         return;
     }
+    fude_page_pen_came(_app->page);   // Only on the page (page.h).
     fude_toolbar_close_panels(&_ui->bar);   // A press on the page closes the bar's panels.
     fude_zoom_page_fingers_let_go(_page);   // The pen takes over from a finger drawing or moving the page.
     fude_zoom_page_down(_page, _screen, true, _pen->eraser);

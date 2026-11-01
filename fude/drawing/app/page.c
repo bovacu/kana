@@ -290,19 +290,20 @@ RDE_INTERNAL void fude_page_pen_event(fude_page_input* _page, rde_event* _event)
         case RDE_EVENT_TYPE_PEN_DOWN: {
             const rde_event_pen* _pen    = &_event->data.pen_event_data;
             const rde_vec_2F     _screen = _pen->position;
-            fude_page_pen_came(_page);
             _ink->pen_seen    = true;
             _ink->eraser      = _pen->eraser;
             _ink->sample_time = (f64)_event->time_stamp * 1e-9;   // SDL's event time, in nanoseconds.
 
             // On the UI the pen is pressing a button, which the UI gets as a synthetic mouse click right after this
-            // event, so it must not also write underneath. What the app draws over the page (a study app's translation
-            // card, for example) answers here.
+            // event, so it must not also write underneath, nor turn the hand off: the hand's own click would then
+            // turn it back on. What the app draws over the page (a study app's translation card, for example) answers
+            // here.
             fude_page_press_app(_page, _screen);
             if(fude_ui_hit(_ui, _screen)) {
                 _page->pen_on_ui = true;
                 break;
             }
+            fude_page_pen_came(_page);
             fude_toolbar_close_panels(&_ui->bar);   // A press on the page closes the toolbar's panels.
             fude_page_write_down(_page, _screen, true, _pen->eraser);
         } break;
