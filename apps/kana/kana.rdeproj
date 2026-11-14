@@ -16,6 +16,9 @@ exclude = ../../fude/**/*_android.c ../../fude/drawing/base/android.c
 include = ../../fude src
 # A call to a function nothing declares is an error: C would guess its type.
 flags   = -Wall -Wextra -Werror=implicit-function-declaration
+# Kana's alone, in every profile: Settings from data (fude/drawing/app/settings_data.h), its scene and theme in
+# assets/ui/. The other apps keep Settings in code.
+define.FUDE_SETTINGS_DATA =
 assets  = assets/
 output  = ../../build/kana/
 default_profile = debug

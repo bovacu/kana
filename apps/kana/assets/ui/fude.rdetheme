@@ -1,0 +1,618 @@
+// fude's themes for an app's Settings from data (fude/drawing/app/settings_data.c): RDE's theme asset. Made by
+// tools/theme/build.py from fude/drawing/base/theme.c (the colours) and fude/drawing/widgets/kit.c (the looks):
+// edit those, then run it; never edit this by hand.
+[theme]
+format = 1
+// fude's five themes, in FUDE_THEME_ order: Paper, the first, is the default
+variants = paper, washi, night, matcha, sakura
+
+// Paper's colours (theme.c), the default; then what kit.c works out from them
+[colors]
+page = { 248, 247, 243, 255 }
+page_dots = { 200, 198, 190, 255 }
+text = { 46, 46, 54, 255 }
+text_soft = { 111, 109, 102, 255 }
+ink = { 30, 30, 36, 255 }
+line = { 226, 223, 214, 255 }
+hud = { 60, 60, 70, 255 }
+ghost = { 216, 213, 204, 255 }
+pen_tip = { 214, 60, 60, 255 }
+stroke_number = { 200, 70, 70, 255 }
+sheet = { 255, 255, 255, 255 }
+sheet_outline = { 180, 176, 166, 255 }
+sheet_guide = { 214, 210, 200, 255 }
+reference = { 220, 90, 90, 70 }
+score_good = { 46, 138, 78, 255 }
+score_fair = { 183, 128, 28, 255 }
+score_poor = { 192, 68, 60, 255 }
+select = { 40, 120, 230, 255 }
+select_glow = { 80, 150, 255, 80 }
+select_fill = { 80, 150, 255, 20 }
+samples = { 40, 160, 220, 255 }
+surface = { 255, 255, 255, 255 }
+surface_2 = { 240, 238, 232, 255 }
+outline = { 226, 222, 212, 255 }
+accent = { 58, 108, 200, 255 }
+on_accent = { 255, 255, 255, 255 }
+tint = { 58, 108, 200, 31 }
+panel = { 255, 255, 255, 255 }
+panel_border = { 226, 222, 212, 255 }
+grip = { 160, 157, 150, 255 }
+button = { 240, 238, 232, 255 }
+button_selected = { 58, 108, 200, 255 }
+button_text = { 46, 46, 54, 255 }
+button_text_disabled = { 182, 179, 172, 255 }
+danger = { 192, 68, 60, 255 }
+field = { 248, 247, 243, 255 }
+field_border = { 208, 204, 194, 255 }
+field_placeholder = { 111, 109, 102, 255 }
+slider_track = { 226, 222, 212, 255 }
+slider_fill = { 58, 108, 200, 255 }
+slider_thumb = { 58, 108, 200, 255 }
+swatch_border = { 226, 222, 212, 255 }
+button_hovered = { 232, 230, 224, 255 }
+button_pressed = { 218, 216, 210, 255 }
+tint_hovered = { 66, 116, 208, 31 }
+tint_pressed = { 80, 130, 222, 31 }
+accent_hovered = { 66, 116, 208, 255 }
+accent_pressed = { 80, 130, 222, 255 }
+danger_hovered = { 200, 76, 68, 255 }
+danger_pressed = { 214, 90, 82, 255 }
+quiet_pressed = { 226, 224, 218, 255 }
+grip_hovered = { 180, 177, 170, 255 }
+grip_pressed = { 200, 197, 190, 255 }
+// each theme's own button in Settings shows that theme, whatever theme is on: the same in every variant
+backdrop = { 0, 0, 0, 110 }
+paper_page = { 248, 247, 243, 255 }
+paper_page_hovered = { 240, 239, 235, 255 }
+paper_page_pressed = { 226, 225, 221, 255 }
+paper_text = { 46, 46, 54, 255 }
+paper_outline = { 226, 222, 212, 255 }
+washi_page = { 241, 233, 216, 255 }
+washi_page_hovered = { 233, 225, 208, 255 }
+washi_page_pressed = { 219, 211, 194, 255 }
+washi_text = { 70, 56, 44, 255 }
+washi_outline = { 217, 201, 172, 255 }
+night_page = { 22, 23, 27, 255 }
+night_page_hovered = { 30, 31, 35, 255 }
+night_page_pressed = { 44, 45, 49, 255 }
+night_text = { 230, 230, 236, 255 }
+night_outline = { 58, 60, 70, 255 }
+matcha_page = { 237, 242, 232, 255 }
+matcha_page_hovered = { 229, 234, 224, 255 }
+matcha_page_pressed = { 215, 220, 210, 255 }
+matcha_text = { 44, 60, 48, 255 }
+matcha_outline = { 206, 218, 198, 255 }
+sakura_page = { 250, 241, 243, 255 }
+sakura_page_hovered = { 242, 233, 235, 255 }
+sakura_page_pressed = { 228, 219, 221, 255 }
+sakura_text = { 72, 44, 56, 255 }
+sakura_outline = { 232, 204, 214, 255 }
+
+// Washi's
+[colors.washi]
+page = { 241, 233, 216, 255 }
+page_dots = { 205, 192, 168, 255 }
+text = { 70, 56, 44, 255 }
+text_soft = { 124, 106, 85, 255 }
+ink = { 45, 34, 26, 255 }
+line = { 224, 212, 190, 255 }
+hud = { 70, 56, 44, 255 }
+ghost = { 218, 205, 182, 255 }
+pen_tip = { 180, 64, 40, 255 }
+stroke_number = { 170, 70, 50, 255 }
+sheet = { 251, 246, 236, 255 }
+sheet_outline = { 176, 160, 134, 255 }
+sheet_guide = { 214, 200, 176, 255 }
+reference = { 190, 90, 60, 70 }
+score_good = { 79, 138, 60, 255 }
+score_fair = { 173, 116, 36, 255 }
+score_poor = { 180, 60, 50, 255 }
+select = { 150, 90, 40, 255 }
+select_glow = { 200, 140, 80, 80 }
+select_fill = { 200, 140, 80, 20 }
+samples = { 60, 130, 170, 255 }
+surface = { 251, 246, 236, 255 }
+surface_2 = { 237, 226, 204, 255 }
+outline = { 217, 201, 172, 255 }
+accent = { 160, 83, 42, 255 }
+on_accent = { 255, 255, 255, 255 }
+tint = { 160, 83, 42, 33 }
+panel = { 251, 246, 236, 255 }
+panel_border = { 217, 201, 172, 255 }
+grip = { 170, 152, 128, 255 }
+button = { 237, 226, 204, 255 }
+button_selected = { 160, 83, 42, 255 }
+button_text = { 70, 56, 44, 255 }
+button_text_disabled = { 192, 176, 152, 255 }
+danger = { 180, 60, 50, 255 }
+field = { 241, 233, 216, 255 }
+field_border = { 200, 184, 156, 255 }
+field_placeholder = { 124, 106, 85, 255 }
+slider_track = { 217, 201, 172, 255 }
+slider_fill = { 160, 83, 42, 255 }
+slider_thumb = { 160, 83, 42, 255 }
+swatch_border = { 217, 201, 172, 255 }
+button_hovered = { 229, 218, 196, 255 }
+button_pressed = { 215, 204, 182, 255 }
+tint_hovered = { 168, 91, 50, 33 }
+tint_pressed = { 182, 105, 64, 33 }
+accent_hovered = { 168, 91, 50, 255 }
+accent_pressed = { 182, 105, 64, 255 }
+danger_hovered = { 188, 68, 58, 255 }
+danger_pressed = { 202, 82, 72, 255 }
+quiet_pressed = { 223, 212, 190, 255 }
+grip_hovered = { 190, 172, 148, 255 }
+grip_pressed = { 210, 192, 168, 255 }
+
+// Night's
+[colors.night]
+page = { 22, 23, 27, 255 }
+page_dots = { 52, 54, 62, 255 }
+text = { 230, 230, 236, 255 }
+text_soft = { 154, 156, 166, 255 }
+ink = { 236, 234, 228, 255 }
+line = { 44, 46, 54, 255 }
+hud = { 170, 172, 182, 255 }
+ghost = { 58, 60, 68, 255 }
+pen_tip = { 255, 110, 110, 255 }
+stroke_number = { 255, 130, 120, 255 }
+sheet = { 36, 38, 45, 255 }
+sheet_outline = { 90, 92, 104, 255 }
+sheet_guide = { 56, 58, 68, 255 }
+reference = { 255, 120, 120, 60 }
+score_good = { 90, 200, 120, 255 }
+score_fair = { 230, 180, 70, 255 }
+score_poor = { 240, 100, 100, 255 }
+select = { 90, 160, 255, 255 }
+select_glow = { 90, 160, 255, 90 }
+select_fill = { 90, 160, 255, 24 }
+samples = { 80, 190, 240, 255 }
+surface = { 36, 38, 45, 255 }
+surface_2 = { 48, 50, 59, 255 }
+outline = { 58, 60, 70, 255 }
+accent = { 90, 140, 240, 255 }
+on_accent = { 255, 255, 255, 255 }
+tint = { 90, 140, 240, 51 }
+panel = { 36, 38, 45, 255 }
+panel_border = { 58, 60, 70, 255 }
+grip = { 110, 112, 124, 255 }
+button = { 48, 50, 59, 255 }
+button_selected = { 90, 140, 240, 255 }
+button_text = { 230, 230, 236, 255 }
+button_text_disabled = { 96, 98, 110, 255 }
+danger = { 240, 100, 100, 255 }
+field = { 26, 27, 32, 255 }
+field_border = { 78, 81, 94, 255 }
+field_placeholder = { 154, 156, 166, 255 }
+slider_track = { 58, 60, 70, 255 }
+slider_fill = { 90, 140, 240, 255 }
+slider_thumb = { 90, 140, 240, 255 }
+swatch_border = { 58, 60, 70, 255 }
+button_hovered = { 56, 58, 67, 255 }
+button_pressed = { 70, 72, 81, 255 }
+tint_hovered = { 82, 132, 232, 51 }
+tint_pressed = { 68, 118, 218, 51 }
+accent_hovered = { 82, 132, 232, 255 }
+accent_pressed = { 68, 118, 218, 255 }
+danger_hovered = { 232, 92, 92, 255 }
+danger_pressed = { 218, 78, 78, 255 }
+quiet_pressed = { 62, 64, 73, 255 }
+grip_hovered = { 130, 132, 144, 255 }
+grip_pressed = { 150, 152, 164, 255 }
+
+// Matcha's
+[colors.matcha]
+page = { 237, 242, 232, 255 }
+page_dots = { 190, 204, 184, 255 }
+text = { 44, 60, 48, 255 }
+text_soft = { 102, 120, 104, 255 }
+ink = { 26, 38, 30, 255 }
+line = { 214, 226, 208, 255 }
+hud = { 44, 60, 48, 255 }
+ghost = { 206, 218, 200, 255 }
+pen_tip = { 200, 80, 60, 255 }
+stroke_number = { 60, 130, 80, 255 }
+sheet = { 249, 251, 246, 255 }
+sheet_outline = { 160, 178, 154, 255 }
+sheet_guide = { 204, 218, 198, 255 }
+reference = { 120, 170, 110, 80 }
+score_good = { 47, 118, 68, 255 }
+score_fair = { 169, 122, 34, 255 }
+score_poor = { 180, 70, 60, 255 }
+select = { 60, 140, 90, 255 }
+select_glow = { 90, 170, 110, 80 }
+select_fill = { 90, 170, 110, 20 }
+samples = { 50, 140, 170, 255 }
+surface = { 249, 251, 246, 255 }
+surface_2 = { 226, 234, 219, 255 }
+outline = { 206, 218, 198, 255 }
+accent = { 51, 120, 74, 255 }
+on_accent = { 255, 255, 255, 255 }
+tint = { 51, 120, 74, 33 }
+panel = { 249, 251, 246, 255 }
+panel_border = { 206, 218, 198, 255 }
+grip = { 146, 162, 142, 255 }
+button = { 226, 234, 219, 255 }
+button_selected = { 51, 120, 74, 255 }
+button_text = { 44, 60, 48, 255 }
+button_text_disabled = { 170, 184, 166, 255 }
+danger = { 180, 70, 60, 255 }
+field = { 237, 242, 232, 255 }
+field_border = { 186, 200, 178, 255 }
+field_placeholder = { 102, 120, 104, 255 }
+slider_track = { 206, 218, 198, 255 }
+slider_fill = { 51, 120, 74, 255 }
+slider_thumb = { 51, 120, 74, 255 }
+swatch_border = { 206, 218, 198, 255 }
+button_hovered = { 218, 226, 211, 255 }
+button_pressed = { 204, 212, 197, 255 }
+tint_hovered = { 59, 128, 82, 33 }
+tint_pressed = { 73, 142, 96, 33 }
+accent_hovered = { 59, 128, 82, 255 }
+accent_pressed = { 73, 142, 96, 255 }
+danger_hovered = { 188, 78, 68, 255 }
+danger_pressed = { 202, 92, 82, 255 }
+quiet_pressed = { 212, 220, 205, 255 }
+grip_hovered = { 166, 182, 162, 255 }
+grip_pressed = { 186, 202, 182, 255 }
+
+// Sakura's
+[colors.sakura]
+page = { 250, 241, 243, 255 }
+page_dots = { 222, 198, 206, 255 }
+text = { 72, 44, 56, 255 }
+text_soft = { 134, 102, 111, 255 }
+ink = { 48, 28, 38, 255 }
+line = { 238, 222, 228, 255 }
+hud = { 72, 44, 56, 255 }
+ghost = { 234, 212, 220, 255 }
+pen_tip = { 214, 70, 110, 255 }
+stroke_number = { 200, 70, 110, 255 }
+sheet = { 255, 250, 251, 255 }
+sheet_outline = { 206, 176, 188, 255 }
+sheet_guide = { 234, 214, 222, 255 }
+reference = { 220, 90, 130, 70 }
+score_good = { 60, 138, 88, 255 }
+score_fair = { 173, 122, 36, 255 }
+score_poor = { 196, 60, 80, 255 }
+select = { 200, 80, 130, 255 }
+select_glow = { 230, 120, 160, 80 }
+select_fill = { 230, 120, 160, 20 }
+samples = { 70, 150, 200, 255 }
+surface = { 255, 250, 251, 255 }
+surface_2 = { 244, 228, 234, 255 }
+outline = { 232, 204, 214, 255 }
+accent = { 174, 63, 106, 255 }
+on_accent = { 255, 255, 255, 255 }
+tint = { 174, 63, 106, 31 }
+panel = { 255, 250, 251, 255 }
+panel_border = { 232, 204, 214, 255 }
+grip = { 186, 150, 162, 255 }
+button = { 244, 228, 234, 255 }
+button_selected = { 174, 63, 106, 255 }
+button_text = { 72, 44, 56, 255 }
+button_text_disabled = { 206, 178, 188, 255 }
+danger = { 196, 60, 80, 255 }
+field = { 250, 241, 243, 255 }
+field_border = { 222, 192, 202, 255 }
+field_placeholder = { 134, 102, 111, 255 }
+slider_track = { 232, 204, 214, 255 }
+slider_fill = { 174, 63, 106, 255 }
+slider_thumb = { 174, 63, 106, 255 }
+swatch_border = { 232, 204, 214, 255 }
+button_hovered = { 236, 220, 226, 255 }
+button_pressed = { 222, 206, 212, 255 }
+tint_hovered = { 182, 71, 114, 31 }
+tint_pressed = { 196, 85, 128, 31 }
+accent_hovered = { 182, 71, 114, 255 }
+accent_pressed = { 196, 85, 128, 255 }
+danger_hovered = { 204, 68, 88, 255 }
+danger_pressed = { 218, 82, 102, 255 }
+quiet_pressed = { 230, 214, 220, 255 }
+grip_hovered = { 206, 170, 182, 255 }
+grip_pressed = { 226, 190, 202, 255 }
+
+// sizes, in UI units
+[numbers]
+// kit.c's buttons' corners
+radius = 10
+// a card's corners (fude_kit_modal_restyle's 18)
+card_radius = 18
+// a language's button (fude_side_refresh_settings)
+language_radius = 12
+// a chip: round ends
+chip_radius = 999
+// a button's words (kit.h's FUDE_KIT_TEXT_SCALE: 13 of the 32-pixel font)
+button_px = 13
+// a card's title (FUDE_SIDE_TITLE_PX)
+title_px = 20
+// a section's header (FUDE_SIDE_HEADER_PX, 10.5)
+header_px = 10
+// a setting's name (FUDE_SIDE_ROW_PX)
+row_px = 14
+// notes and the credits (FUDE_SIDE_SMALL_PX, 11.5)
+small_px = 11
+// a language's name under its flag (side.c's fude_side_flag)
+language_px = 11
+
+// the app's UI font; its script's (and its Latin) font after it draw what Roboto lacks: the languages' names
+[fonts]
+body = assets/fonts/Roboto-Regular.ttf
+body.fallbacks = assets/fonts/NotoSansJP-Regular.otf
+
+// rde_ui's roles, for what no look covers (a widget's inner parts)
+[palette]
+surface = $surface
+raised = $surface_2
+control = $grip
+accent = $accent
+on_accent = $on_accent
+text = $text
+text_muted = $text_soft
+corner_radius = $radius
+
+// every button: kit.c's plain look (fude_kit_button, fude_kit_button_plain)
+[class.button]
+font = $body
+size = $button_px
+normal.fill = $button
+normal.text = $button_text
+normal.radius = $radius
+hovered.fill = $button_hovered
+pressed.fill = $button_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+// every label: the text's colour (side.c's fude_side_label)
+[class.label]
+font = $body
+normal.text = $text
+
+// a scroll area shows what it holds and no box of its own (side.c clears its rows' background)
+[class.scroll_area]
+normal.fill = { 0, 0, 0, 0 }
+
+// --- kit.c's looks ---
+
+[preset.plain]
+class = button
+normal.fill = $button
+normal.text = $button_text
+normal.radius = $radius
+hovered.fill = $button_hovered
+pressed.fill = $button_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.quiet]
+class = button
+normal.fill = { 0, 0, 0, 0 }
+normal.text = $button_text
+normal.radius = $radius
+hovered.fill = $button
+pressed.fill = $quiet_pressed
+disabled.fill = { 0, 0, 0, 0 }
+disabled.text = $button_text_disabled
+
+[preset.selected]
+class = button
+normal.fill = $tint
+normal.text = $accent
+normal.radius = $radius
+hovered.fill = $tint_hovered
+pressed.fill = $tint_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.primary]
+class = button
+normal.fill = $accent
+normal.text = $on_accent
+normal.radius = $radius
+hovered.fill = $accent_hovered
+pressed.fill = $accent_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.danger]
+class = button
+normal.fill = $danger
+normal.text = $on_accent
+normal.radius = $radius
+hovered.fill = $danger_hovered
+pressed.fill = $danger_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.chip]
+class = button
+normal.fill = $button
+normal.text = $button_text
+normal.radius = $chip_radius
+hovered.fill = $button_hovered
+pressed.fill = $button_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.chip_on]
+class = button
+normal.fill = $accent
+normal.text = $on_accent
+normal.radius = $chip_radius
+hovered.fill = $accent_hovered
+pressed.fill = $accent_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+// a card over the dimmed backdrop (kit.c's fude_kit_modal_restyle: a panel with corners of 18 and a hairline)
+[preset.card]
+class = image
+normal.fill = $panel
+normal.radius = $card_radius
+normal.border_width = 1
+normal.border_color = $panel_border
+
+// the dimmed backdrop under a card (kit.c's fude_kit_modal_create: a button over the screen, with kit's corners)
+[preset.backdrop]
+class = image
+normal.fill = $backdrop
+normal.radius = $radius
+
+// a section's header and the credits: the soft text
+[preset.soft]
+class = label
+normal.text = $text_soft
+
+// --- Settings' own ---
+// a language: quiet, or chosen, with corners of 12; its name under its flag in the button's colour
+
+[preset.language]
+class = button
+normal.fill = { 0, 0, 0, 0 }
+normal.text = $button_text
+normal.radius = $language_radius
+hovered.fill = $button
+pressed.fill = $quiet_pressed
+disabled.fill = { 0, 0, 0, 0 }
+disabled.text = $button_text_disabled
+
+[preset.language_chosen]
+class = button
+normal.fill = $tint
+normal.text = $accent
+normal.radius = $language_radius
+hovered.fill = $tint_hovered
+pressed.fill = $tint_pressed
+disabled.fill = $button
+disabled.text = $button_text_disabled
+
+[preset.language_name]
+class = label
+normal.text = $button_text
+
+[preset.language_name_chosen]
+class = label
+normal.text = $accent
+
+// each theme's button, in that theme's page and text; the chosen one ringed in the accent of the theme that is on
+
+[preset.theme_paper]
+class = button
+normal.fill = $paper_page
+normal.text = $paper_text
+normal.radius = $radius
+normal.border_width = 1
+normal.border_color = $paper_outline
+hovered.fill = $paper_page_hovered
+pressed.fill = $paper_page_pressed
+disabled.fill = $paper_page
+disabled.text = $button_text_disabled
+
+[preset.theme_paper_chosen]
+class = button
+normal.fill = $paper_page
+normal.text = $paper_text
+normal.radius = $radius
+normal.border_width = 3
+normal.border_color = $accent
+hovered.fill = $paper_page_hovered
+pressed.fill = $paper_page_pressed
+disabled.fill = $paper_page
+disabled.text = $button_text_disabled
+
+[preset.theme_washi]
+class = button
+normal.fill = $washi_page
+normal.text = $washi_text
+normal.radius = $radius
+normal.border_width = 1
+normal.border_color = $washi_outline
+hovered.fill = $washi_page_hovered
+pressed.fill = $washi_page_pressed
+disabled.fill = $washi_page
+disabled.text = $button_text_disabled
+
+[preset.theme_washi_chosen]
+class = button
+normal.fill = $washi_page
+normal.text = $washi_text
+normal.radius = $radius
+normal.border_width = 3
+normal.border_color = $accent
+hovered.fill = $washi_page_hovered
+pressed.fill = $washi_page_pressed
+disabled.fill = $washi_page
+disabled.text = $button_text_disabled
+
+[preset.theme_night]
+class = button
+normal.fill = $night_page
+normal.text = $night_text
+normal.radius = $radius
+normal.border_width = 1
+normal.border_color = $night_outline
+hovered.fill = $night_page_hovered
+pressed.fill = $night_page_pressed
+disabled.fill = $night_page
+disabled.text = $button_text_disabled
+
+[preset.theme_night_chosen]
+class = button
+normal.fill = $night_page
+normal.text = $night_text
+normal.radius = $radius
+normal.border_width = 3
+normal.border_color = $accent
+hovered.fill = $night_page_hovered
+pressed.fill = $night_page_pressed
+disabled.fill = $night_page
+disabled.text = $button_text_disabled
+
+[preset.theme_matcha]
+class = button
+normal.fill = $matcha_page
+normal.text = $matcha_text
+normal.radius = $radius
+normal.border_width = 1
+normal.border_color = $matcha_outline
+hovered.fill = $matcha_page_hovered
+pressed.fill = $matcha_page_pressed
+disabled.fill = $matcha_page
+disabled.text = $button_text_disabled
+
+[preset.theme_matcha_chosen]
+class = button
+normal.fill = $matcha_page
+normal.text = $matcha_text
+normal.radius = $radius
+normal.border_width = 3
+normal.border_color = $accent
+hovered.fill = $matcha_page_hovered
+pressed.fill = $matcha_page_pressed
+disabled.fill = $matcha_page
+disabled.text = $button_text_disabled
+
+[preset.theme_sakura]
+class = button
+normal.fill = $sakura_page
+normal.text = $sakura_text
+normal.radius = $radius
+normal.border_width = 1
+normal.border_color = $sakura_outline
+hovered.fill = $sakura_page_hovered
+pressed.fill = $sakura_page_pressed
+disabled.fill = $sakura_page
+disabled.text = $button_text_disabled
+
+[preset.theme_sakura_chosen]
+class = button
+normal.fill = $sakura_page
+normal.text = $sakura_text
+normal.radius = $radius
+normal.border_width = 3
+normal.border_color = $accent
+hovered.fill = $sakura_page_hovered
+pressed.fill = $sakura_page_pressed
+disabled.fill = $sakura_page
+disabled.text = $button_text_disabled

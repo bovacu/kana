@@ -473,7 +473,7 @@ void fude_study_look_frame(fude_app* _app) {
         _study->album->scroller.offset.y      = fude_study_look.scroll;
         _study->album->page_scroller.offset.y = fude_study_look.scroll;
         _study->scan->taps.offset.y           = fude_study_look.scroll;   // the panel of translations
-        rde_ui_scroll_area_set_scroll(_app->ui->side.settings_body, (rde_vec_2F){ 0.0f, fude_study_look.scroll });   // Settings, on a phone
+        fude_side_settings_scroll(_app->ui, fude_study_look.scroll);   // Settings, on a phone
     }
     if(_frame == 10u && fude_study_look.welcome >= 0) {
         fude_welcome_open(_study->welcome);

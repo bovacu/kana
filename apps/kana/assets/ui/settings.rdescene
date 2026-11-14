@@ -1,0 +1,682 @@
+[scene]
+format=1
+
+[n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7]
+name=logic
+kind=empty
+behaviour=fude_settings
+
+[n_eff3a7b4-9ea2-4a3a-acca-8beb421b7c4e]
+name=settings
+kind=canvas
+scale_mode=constant_pixel
+sort_order=10
+safe_area=false
+theme=assets/ui/fude.rdetheme
+
+[u_fbd0e6d3-e4fb-4ba5-866f-585ea5c2e979]
+class=image
+parent=n_eff3a7b4-9ea2-4a3a-acca-8beb421b7c4e
+name=backdrop
+style=backdrop
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_close
+
+[u_af0334d2-b923-4b14-aff8-08097ab7b298]
+class=vbox
+parent=n_eff3a7b4-9ea2-4a3a-acca-8beb421b7c4e
+name=frame
+raycast_target=false
+padding={ 16, 16, 16, 16 }
+justify=center
+
+[u_880247a1-a86c-4f63-806a-80c89f7db68f]
+class=image
+parent=u_af0334d2-b923-4b14-aff8-08097ab7b298
+name=card
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -50, -50 }
+offset_max={ 50, 50 }
+preferred_size={ 580, 888 }
+style=card
+
+[u_5d9d5afc-069c-48d2-902a-1a6980e52c16]
+class=label
+parent=u_880247a1-a86c-4f63-806a-80c89f7db68f
+name=title
+anchor_min={ 0, 1 }
+offset_min={ 20, -58 }
+offset_max={ -20, -14 }
+size=$title_px
+v_align=middle
+text_id=SETTINGS
+auto_fit=true
+auto_fit_min_scale=0.6
+
+[u_e96de24e-c73f-42c0-b101-5b55043048ec]
+class=scroll_area
+parent=u_880247a1-a86c-4f63-806a-80c89f7db68f
+name=body
+offset_min={ 0, 76 }
+offset_max={ 0, -60 }
+auto_content_size=false
+content_size={ 580, 760 }
+
+[u_815cc07e-042f-48e0-920b-59e3dfd642ec]
+class=vbox
+parent=u_e96de24e-c73f-42c0-b101-5b55043048ec
+name=rows
+raycast_target=false
+padding={ 20, 20, 0, 0 }
+align=stretch
+
+[u_53f4aa5d-977d-414b-a544-b6e6e85003d7]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=themes
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 86 }
+raycast_target=false
+
+[u_d6157d9c-c8d0-48da-ba46-ad0306ae7d16]
+class=label
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=label
+anchor_min={ 0, 1 }
+offset_min={ 0, -39 }
+offset_max={ 0, -9 }
+style=soft
+size=$header_px
+v_align=middle
+text_id=SETTINGS_THEME
+auto_fit=true
+auto_fit_min_scale=0.6
+
+[u_374d8fb8-6540-4c7e-bb74-7ac7faa3f4da]
+class=button
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=paper
+anchor_min={ 0, 1 }
+anchor_max={ 0.2, 1 }
+offset_min={ 0, -86 }
+offset_max={ -4.8, -46 }
+style=theme_paper
+text_id=THEME_PAPER
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_theme(0)
+
+[u_b207bfb4-1d4e-434e-9364-fa2745e304ea]
+class=button
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=washi
+anchor_min={ 0.2, 1 }
+anchor_max={ 0.4, 1 }
+offset_min={ 1.2, -86 }
+offset_max={ -3.6, -46 }
+style=theme_washi
+text_id=THEME_WASHI
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_theme(1)
+
+[u_247ed798-9884-4052-8967-b553fdf45e0e]
+class=button
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=night
+anchor_min={ 0.4, 1 }
+anchor_max={ 0.6, 1 }
+offset_min={ 2.4, -86 }
+offset_max={ -2.4, -46 }
+style=theme_night
+text_id=THEME_NIGHT
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_theme(2)
+
+[u_15e35fba-e134-4bdc-bfa7-117722dcbc88]
+class=button
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=matcha
+anchor_min={ 0.6, 1 }
+anchor_max={ 0.8, 1 }
+offset_min={ 3.6, -86 }
+offset_max={ -1.2, -46 }
+style=theme_matcha
+text_id=THEME_MATCHA
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_theme(3)
+
+[u_49924b43-a0a0-4e2d-b9f3-6612f3eab0c1]
+class=button
+parent=u_53f4aa5d-977d-414b-a544-b6e6e85003d7
+name=sakura
+anchor_min={ 0.8, 1 }
+offset_min={ 4.8, -86 }
+offset_max={ 0, -46 }
+style=theme_sakura
+text_id=THEME_SAKURA
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_theme(4)
+
+[u_1e6021b2-2db7-4a40-b10d-8f477394ea54]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=languages
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 109 }
+raycast_target=false
+when.compact_portrait.preferred_size={ 0, 177 }
+
+[u_bc40b29f-0195-4205-9a69-358661b0b5e9]
+class=label
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=label
+anchor_min={ 0, 1 }
+offset_min={ 0, -45 }
+offset_max={ 0, -15 }
+style=soft
+size=$header_px
+v_align=middle
+text_id=SETTINGS_LANGUAGE
+auto_fit=true
+auto_fit_min_scale=0.6
+
+[u_fafaf518-6e1d-4892-8209-d8abf96df6c6]
+class=button
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=en
+anchor_min={ 0, 1 }
+anchor_max={ 0.2, 1 }
+offset_min={ 0, -109 }
+offset_max={ -4.8, -47 }
+style=language
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_language(EN-US)
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 0.333333, 1 }
+when.compact_portrait.offset_min={ 0, -109 }
+when.compact_portrait.offset_max={ -4, -47 }
+
+[u_8f437667-b244-4259-9e8f-bd96ffe1f2a5]
+class=image
+parent=u_fafaf518-6e1d-4892-8209-d8abf96df6c6
+name=flag
+anchor_min={ 0.5, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ -15, -28 }
+offset_max={ 15, -8 }
+raycast_target=false
+texture=assets/flags/en.png
+
+[u_606d90b6-d029-4b84-a426-b10765a5dff0]
+class=label
+parent=u_fafaf518-6e1d-4892-8209-d8abf96df6c6
+name=name
+anchor_max={ 1, 0 }
+offset_min={ 3, 6 }
+offset_max={ -3, 24 }
+style=language_name
+text=English
+size=$language_px
+h_align=center
+v_align=middle
+auto_fit=true
+auto_fit_min_scale=0.3
+
+[u_07fb098f-831d-49a1-8d09-e9fc166e246d]
+class=button
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=es
+anchor_min={ 0.2, 1 }
+anchor_max={ 0.4, 1 }
+offset_min={ 1.2, -109 }
+offset_max={ -3.6, -47 }
+style=language
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_language(ES-ES)
+when.compact_portrait.anchor_min={ 0.333333, 1 }
+when.compact_portrait.anchor_max={ 0.666667, 1 }
+when.compact_portrait.offset_min={ 2, -109 }
+when.compact_portrait.offset_max={ -2, -47 }
+
+[u_b3545152-5a0e-4734-b542-6013eca42ec8]
+class=image
+parent=u_07fb098f-831d-49a1-8d09-e9fc166e246d
+name=flag
+anchor_min={ 0.5, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ -15, -28 }
+offset_max={ 15, -8 }
+raycast_target=false
+texture=assets/flags/es.png
+
+[u_a0af5e63-75b8-4851-b3b1-c502e032a245]
+class=label
+parent=u_07fb098f-831d-49a1-8d09-e9fc166e246d
+name=name
+anchor_max={ 1, 0 }
+offset_min={ 3, 6 }
+offset_max={ -3, 24 }
+style=language_name
+text=Español
+size=$language_px
+h_align=center
+v_align=middle
+auto_fit=true
+auto_fit_min_scale=0.3
+
+[u_032edd13-7a02-44f9-95d6-1cc4058e5d55]
+class=button
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=pt
+anchor_min={ 0.4, 1 }
+anchor_max={ 0.6, 1 }
+offset_min={ 2.4, -109 }
+offset_max={ -2.4, -47 }
+style=language
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_language(PT-BR)
+when.compact_portrait.anchor_min={ 0.666667, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 4, -109 }
+when.compact_portrait.offset_max={ 0, -47 }
+
+[u_96b8f96e-a526-4b9c-8239-3acb9e0ef780]
+class=image
+parent=u_032edd13-7a02-44f9-95d6-1cc4058e5d55
+name=flag
+anchor_min={ 0.5, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ -15, -28 }
+offset_max={ 15, -8 }
+raycast_target=false
+texture=assets/flags/br.png
+
+[u_d6d4f96f-c70e-49a9-ba3e-96aa1ea9ee6d]
+class=label
+parent=u_032edd13-7a02-44f9-95d6-1cc4058e5d55
+name=name
+anchor_max={ 1, 0 }
+offset_min={ 3, 6 }
+offset_max={ -3, 24 }
+style=language_name
+text=Português (Brasil)
+size=$language_px
+h_align=center
+v_align=middle
+auto_fit=true
+auto_fit_min_scale=0.3
+
+[u_1a16fc62-891a-417c-9eef-c2d50c7f5dd0]
+class=button
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=ja
+anchor_min={ 0.6, 1 }
+anchor_max={ 0.8, 1 }
+offset_min={ 3.6, -109 }
+offset_max={ -1.2, -47 }
+style=language
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_language(JA-JP)
+when.compact_portrait.anchor_min={ 0.166667, 1 }
+when.compact_portrait.anchor_max={ 0.5, 1 }
+when.compact_portrait.offset_min={ 1, -177 }
+when.compact_portrait.offset_max={ -3, -115 }
+
+[u_0ad533c9-ddfd-4693-ace5-c800c66534af]
+class=image
+parent=u_1a16fc62-891a-417c-9eef-c2d50c7f5dd0
+name=flag
+anchor_min={ 0.5, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ -15, -28 }
+offset_max={ 15, -8 }
+raycast_target=false
+texture=assets/flags/jp.png
+
+[u_6305e9f4-dc6c-4b82-ad80-beedb8f2c46e]
+class=label
+parent=u_1a16fc62-891a-417c-9eef-c2d50c7f5dd0
+name=name
+anchor_max={ 1, 0 }
+offset_min={ 3, 6 }
+offset_max={ -3, 24 }
+style=language_name
+text=日本語
+size=$language_px
+h_align=center
+v_align=middle
+auto_fit=true
+auto_fit_min_scale=0.3
+
+[u_00f8bff3-7424-4dc9-940c-33980774c895]
+class=button
+parent=u_1e6021b2-2db7-4a40-b10d-8f477394ea54
+name=fr
+anchor_min={ 0.8, 1 }
+offset_min={ 4.8, -109 }
+offset_max={ 0, -47 }
+style=language
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_language(FR-FR)
+when.compact_portrait.anchor_min={ 0.5, 1 }
+when.compact_portrait.anchor_max={ 0.833333, 1 }
+when.compact_portrait.offset_min={ 3, -177 }
+when.compact_portrait.offset_max={ -1, -115 }
+
+[u_01168f4e-600f-4a8c-b53b-91e7645bd040]
+class=image
+parent=u_00f8bff3-7424-4dc9-940c-33980774c895
+name=flag
+anchor_min={ 0.5, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ -15, -28 }
+offset_max={ 15, -8 }
+raycast_target=false
+texture=assets/flags/fr.png
+
+[u_3eb8264f-8159-47d9-8665-ac36e76f9d2d]
+class=label
+parent=u_00f8bff3-7424-4dc9-940c-33980774c895
+name=name
+anchor_max={ 1, 0 }
+offset_min={ 3, 6 }
+offset_max={ -3, 24 }
+style=language_name
+text=Français
+size=$language_px
+h_align=center
+v_align=middle
+auto_fit=true
+auto_fit_min_scale=0.3
+
+[u_e8edf2b5-f212-47a7-8d4b-fb2067d795b3]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=width
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 62 }
+raycast_target=false
+when.compact_portrait.preferred_size={ 0, 96 }
+
+[u_dec4c484-3371-4366-b62c-936503e5c512]
+class=label
+parent=u_e8edf2b5-f212-47a7-8d4b-fb2067d795b3
+name=label
+anchor_min={ 0, 1 }
+anchor_max={ 0.5, 1 }
+offset_min={ 0, -57 }
+offset_max={ 0, -13 }
+size=$row_px
+v_align=middle
+text_id=SETTINGS_PEN_WIDTH
+auto_fit=true
+auto_fit_min_scale=0.6
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 0, -50 }
+when.compact_portrait.offset_max={ 0, -20 }
+
+[u_e60f152a-8955-4c54-b9b1-35596f22bd10]
+class=button
+parent=u_e8edf2b5-f212-47a7-8d4b-fb2067d795b3
+name=even
+anchor_min={ 1, 1 }
+offset_min={ -246, -55 }
+offset_max={ -126, -15 }
+text_id=SETTINGS_EVEN
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_width(even)
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 0.5, 1 }
+when.compact_portrait.offset_min={ 0, -93 }
+when.compact_portrait.offset_max={ -3, -53 }
+
+[u_065744a1-8336-4b33-9dec-e19a7814eda7]
+class=button
+parent=u_e8edf2b5-f212-47a7-8d4b-fb2067d795b3
+name=pressure
+anchor_min={ 1, 1 }
+offset_min={ -120, -55 }
+offset_max={ -0, -15 }
+text_id=SETTINGS_PRESSURE
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_width(pressure)
+when.compact_portrait.anchor_min={ 0.5, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 3, -93 }
+when.compact_portrait.offset_max={ 0, -53 }
+
+[u_eb6dfb2f-8cdc-4401-a2a5-f5a6e8c8495d]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=paper
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 54 }
+raycast_target=false
+when.compact_portrait.preferred_size={ 0, 88 }
+
+[u_336e043e-680c-4a90-86c7-f6439154249c]
+class=label
+parent=u_eb6dfb2f-8cdc-4401-a2a5-f5a6e8c8495d
+name=label
+anchor_min={ 0, 1 }
+offset_min={ 0, -49 }
+offset_max={ -318, -5 }
+size=$row_px
+v_align=middle
+text_id=SETTINGS_PAPER
+auto_fit=true
+auto_fit_min_scale=0.6
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 0, -42 }
+when.compact_portrait.offset_max={ 0, -12 }
+
+[u_1a85ee17-748b-4f39-8025-778a4bc19115]
+class=button
+parent=u_eb6dfb2f-8cdc-4401-a2a5-f5a6e8c8495d
+name=small
+anchor_min={ 1, 1 }
+offset_min={ -312, -47 }
+offset_max={ -212, -7 }
+text_id=SIZE_SMALL
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_paper(small)
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 0.333333, 1 }
+when.compact_portrait.offset_min={ 0, -85 }
+when.compact_portrait.offset_max={ -4, -45 }
+
+[u_078293ff-a0d1-40a9-ae9e-a694acedbd5d]
+class=button
+parent=u_eb6dfb2f-8cdc-4401-a2a5-f5a6e8c8495d
+name=medium
+anchor_min={ 1, 1 }
+offset_min={ -206, -47 }
+offset_max={ -106, -7 }
+text_id=SIZE_MEDIUM
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_paper(medium)
+when.compact_portrait.anchor_min={ 0.333333, 1 }
+when.compact_portrait.anchor_max={ 0.666667, 1 }
+when.compact_portrait.offset_min={ 2, -85 }
+when.compact_portrait.offset_max={ -2, -45 }
+
+[u_78c1714f-34ba-4cd5-af90-7066b12ab611]
+class=button
+parent=u_eb6dfb2f-8cdc-4401-a2a5-f5a6e8c8495d
+name=large
+anchor_min={ 1, 1 }
+offset_min={ -100, -47 }
+offset_max={ -0, -7 }
+text_id=SIZE_LARGE
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_paper(large)
+when.compact_portrait.anchor_min={ 0.666667, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 4, -85 }
+when.compact_portrait.offset_max={ 0, -45 }
+
+[u_08fea793-446a-4f4d-b14a-cb52fb234189]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=ui_size
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 54 }
+raycast_target=false
+when.compact_portrait.preferred_size={ 0, 92 }
+
+[u_81e776f2-db29-40cc-8499-86bf493043e8]
+class=label
+parent=u_08fea793-446a-4f4d-b14a-cb52fb234189
+name=label
+anchor_min={ 0, 1 }
+offset_min={ 0, -49 }
+offset_max={ -318, -5 }
+size=$row_px
+v_align=middle
+text_id=SETTINGS_UI_SIZE
+auto_fit=true
+auto_fit_min_scale=0.6
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 0, -42 }
+when.compact_portrait.offset_max={ 0, -12 }
+
+[u_c9774dbb-aa0b-4025-8bc9-74166095b7e1]
+class=button
+parent=u_08fea793-446a-4f4d-b14a-cb52fb234189
+name=small
+anchor_min={ 1, 1 }
+offset_min={ -312, -47 }
+offset_max={ -212, -7 }
+text_id=SIZE_SMALL
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_ui_size(small)
+when.compact_portrait.anchor_min={ 0, 1 }
+when.compact_portrait.anchor_max={ 0.333333, 1 }
+when.compact_portrait.offset_min={ 0, -85 }
+when.compact_portrait.offset_max={ -4, -45 }
+
+[u_f6e24a5b-3d33-4d0d-a684-9068c6b78a21]
+class=button
+parent=u_08fea793-446a-4f4d-b14a-cb52fb234189
+name=medium
+anchor_min={ 1, 1 }
+offset_min={ -206, -47 }
+offset_max={ -106, -7 }
+text_id=SIZE_MEDIUM
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_ui_size(medium)
+when.compact_portrait.anchor_min={ 0.333333, 1 }
+when.compact_portrait.anchor_max={ 0.666667, 1 }
+when.compact_portrait.offset_min={ 2, -85 }
+when.compact_portrait.offset_max={ -2, -45 }
+
+[u_64b04c63-d55d-45a1-91c8-028205dcd9fd]
+class=button
+parent=u_08fea793-446a-4f4d-b14a-cb52fb234189
+name=large
+anchor_min={ 1, 1 }
+offset_min={ -100, -47 }
+offset_max={ -0, -7 }
+text_id=SIZE_LARGE
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_ui_size(large)
+when.compact_portrait.anchor_min={ 0.666667, 1 }
+when.compact_portrait.anchor_max={ 1, 1 }
+when.compact_portrait.offset_min={ 4, -85 }
+when.compact_portrait.offset_max={ 0, -45 }
+
+[u_8db1e9b7-a52e-4f99-a74a-4cd4ace7b9fd]
+class=vbox
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=app_sections
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+raycast_target=false
+align=stretch
+
+[u_9d88efb0-f100-4dd6-b83f-fd39900c2162]
+class=generic
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=about
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -150, -100 }
+offset_max={ 150, 100 }
+preferred_size={ 0, 49 }
+raycast_target=false
+
+[u_76afdf75-9a78-4873-841a-dbd815e2100f]
+class=label
+parent=u_9d88efb0-f100-4dd6-b83f-fd39900c2162
+name=label
+anchor_min={ 0, 1 }
+offset_min={ 0, -46 }
+offset_max={ 0, -12 }
+style=soft
+size=$header_px
+v_align=middle
+text_id=SETTINGS_ABOUT
+auto_fit=true
+auto_fit_min_scale=0.6
+
+[u_be07e2a6-d9a1-49dc-84b5-4a99764ba1c0]
+class=label
+parent=u_815cc07e-042f-48e0-920b-59e3dfd642ec
+name=about_text
+anchor_min={ 0.5, 0.5 }
+anchor_max={ 0.5, 0.5 }
+offset_min={ -100, -16 }
+offset_max={ 100, 16 }
+preferred_size={ 0, 20 }
+style=soft
+text=About
+size=$small_px
+wrap=true
+auto_fit=true
+
+[u_420c343a-df72-4bec-adc8-31857571d3e8]
+class=button
+parent=u_880247a1-a86c-4f63-806a-80c89f7db68f
+name=data
+anchor_min={ 1, 0 }
+anchor_max={ 1, 0 }
+offset_min={ -392, 20 }
+offset_max={ -272, 64 }
+text_id=DATA
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_data
+when.compact_portrait.anchor_min={ 0, 0 }
+when.compact_portrait.anchor_max={ 0.333333, 0 }
+when.compact_portrait.offset_min={ 20, 20 }
+when.compact_portrait.offset_max={ 2.66667, 64 }
+
+[u_f5186a02-3aa9-4d04-b01c-23a5b5a95420]
+class=button
+parent=u_880247a1-a86c-4f63-806a-80c89f7db68f
+name=licences
+anchor_min={ 1, 0 }
+anchor_max={ 1, 0 }
+offset_min={ -266, 20 }
+offset_max={ -146, 64 }
+text_id=LICENCES
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_licences
+when.compact_portrait.anchor_min={ 0.333333, 0 }
+when.compact_portrait.anchor_max={ 0.666667, 0 }
+when.compact_portrait.offset_min={ 8.66667, 20 }
+when.compact_portrait.offset_max={ -8.66667, 64 }
+
+[u_f265f916-4515-47f8-b8dd-e883519286e4]
+class=button
+parent=u_880247a1-a86c-4f63-806a-80c89f7db68f
+name=close
+anchor_min={ 1, 0 }
+anchor_max={ 1, 0 }
+offset_min={ -140, 20 }
+offset_max={ -20, 64 }
+style=primary
+text_id=CLOSE
+event.click=n_3d8aecb5-3c5b-412b-97b4-3a4c06cb97e7/on_close
+when.compact_portrait.anchor_min={ 0.666667, 0 }
+when.compact_portrait.anchor_max={ 1, 0 }
+when.compact_portrait.offset_min={ -2.66667, 20 }
+when.compact_portrait.offset_max={ -20, 64 }

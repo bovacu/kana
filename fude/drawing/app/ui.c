@@ -7,6 +7,7 @@
 #include "drawing/base/theme.h"
 #include "drawing/base/draw.h"
 #include "drawing/app/look.h"
+#include "drawing/app/settings_data.h"
 
 // ===========================================================================
 // See ui.h.
@@ -429,6 +430,7 @@ void fude_ui_init(fude_ui* _ui, fude_app* _app) {
     fude_draw_set_icon_fill(_ui->font_icons_fill, (f32)FUDE_KIT_FONT_SIZE);   // The screens' filled icons (the marks).
 
     fude_pagemenu_init(&_ui->page, _app);
+    fude_settings_data_register();   // (before any scene: RDEditor asks for its handlers, --scene-registry)
     fude_ui_build(_ui);
 }
 
@@ -502,6 +504,7 @@ void fude_ui_destroy(fude_ui* _ui) {
         rde_ui_canvas_destroy(_ui->canvas);
         _ui->canvas = NULL;
     }
+    fude_settings_data_end();
     // What draw.c keeps for the fonts' texts goes first: a font loaded later at a freed one's address would be taken
     // for it.
     fude_draw_forget();

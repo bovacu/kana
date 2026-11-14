@@ -13,6 +13,7 @@
 #include "drawing/base/text.h"
 #include "drawing/doc/doc.h"
 #include "drawing/app/documents.h"
+#include "drawing/app/settings_data.h"
 
 // ===========================================================================
 // See look.h.
@@ -56,6 +57,14 @@ RDE_INTERNAL struct {
     i32       doc_page;   // --doc-page=N: go to page N with the document bar at frame 26 (0: no).
     const c8* doc_export; // --doc-export=PDF: write the document with its ink to that file at frame 90.
     i32       doc_turn;   // --doc-turn=N: turn the document's page N a quarter clockwise at frame 30 (0: no).
+    // The check of Settings from data (settings_data.h): --settings-record=FILE presses Settings' buttons in turn
+    // (fude_look_settings_presses) through emulated clicks at the code version's buttons, recorded into FILE;
+    // --settings-replay=FILE plays such a recording into either version; with either, --settings-log=FILE gets what
+    // each press did (the choices, what is open). --settings-rebuilds=N times N theme changes of Settings from data.
+    const c8* settings_record;
+    const c8* settings_replay;
+    const c8* settings_log;
+    u32       settings_rebuilds;
     // --perf: time the frames over this many seconds (0: off).
     f64       perf_seconds, perf_start;
     u32       perf_frames, perf_settle, perf_slow;
@@ -140,6 +149,11 @@ void fude_look_args(i32 _argc, c8** _argv) {
         if((_v = fude_look_value(_a, "--swipe")) != NULL)          { fude_look.swipe = rde_strtof(_v, NULL); }
         if((_v = fude_look_value(_a, "--language")) != NULL)       { fude_look.language = (i32)rde_strtol(_v, NULL, 10); }
         if(fude_look_is(_a, "--rtl"))                             { fude_look.rtl = true; }
+        // (a recording and a replay run the sequence as --stay does, and quit when it is done)
+        if((_v = fude_look_value(_a, "--settings-record")) != NULL) { fude_look.settings_record = _v; fude_look.stay = true; }
+        if((_v = fude_look_value(_a, "--settings-replay")) != NULL) { fude_look.settings_replay = _v; fude_look.stay = true; }
+        if((_v = fude_look_value(_a, "--settings-log")) != NULL)    { fude_look.settings_log = _v; }
+        if((_v = fude_look_value(_a, "--settings-rebuilds")) != NULL) { fude_look.settings_rebuilds = (u32)rde_strtoul(_v, NULL, 10); }
         if((_v = fude_look_value(_a, "--doc")) != NULL)            { fude_look.doc = _v; }
         if((_v = fude_look_value(_a, "--doc-view")) != NULL)       { fude_look.doc_view = _v; }
         if((_v = fude_look_value(_a, "--book")) != NULL)           { fude_look.book = (i32)rde_strtol(_v, NULL, 10); }
@@ -230,6 +244,102 @@ RDE_INTERNAL u32 fude_look_shot_at(void) {
     return _presses > 0 && _last > 45u ? _last : 45u;
 }
 
+// --- Settings' presses (--settings-record, --settings-replay) --------------------------------------------------------
+
+// What is pressed, in turn, one every FUDE_LOOK_PRESS_EVERY frames from frame 30: themes, the pen's widths, the paper
+// sizes, Licences and its Close, Your data and its Close, two languages (each builds the UI again), the interface's
+// sizes (each lays it out again), then Close. Each is the code version's button (a theme, a language, a size: its
+// place); the cards' Closes are the code's in either version.
+typedef enum { FUDE_LOOK_P_THEME, FUDE_LOOK_P_WIDTH, FUDE_LOOK_P_PAPER, FUDE_LOOK_P_UI_SIZE, FUDE_LOOK_P_LANGUAGE,
+               FUDE_LOOK_P_LICENCES, FUDE_LOOK_P_LICENCES_CLOSE, FUDE_LOOK_P_DATA, FUDE_LOOK_P_DATA_CLOSE, FUDE_LOOK_P_CLOSE } FUDE_LOOK_P_;
+static const struct { FUDE_LOOK_P_ what; u32 i; } fude_look_settings_presses[] = {
+    { FUDE_LOOK_P_THEME, 0 }, { FUDE_LOOK_P_THEME, 3 }, { FUDE_LOOK_P_THEME, 2 }, { FUDE_LOOK_P_WIDTH, 1 }, { FUDE_LOOK_P_WIDTH, 0 },
+    { FUDE_LOOK_P_PAPER, 0 }, { FUDE_LOOK_P_PAPER, 2 }, { FUDE_LOOK_P_PAPER, 1 }, { FUDE_LOOK_P_LICENCES, 0 }, { FUDE_LOOK_P_LICENCES_CLOSE, 0 },
+    { FUDE_LOOK_P_DATA, 0 }, { FUDE_LOOK_P_DATA_CLOSE, 0 }, { FUDE_LOOK_P_LANGUAGE, 1 }, { FUDE_LOOK_P_LANGUAGE, 0 },
+    { FUDE_LOOK_P_UI_SIZE, 2 }, { FUDE_LOOK_P_UI_SIZE, 0 }, { FUDE_LOOK_P_UI_SIZE, 1 }, { FUDE_LOOK_P_CLOSE, 0 },
+};
+#define FUDE_LOOK_PRESS_EVERY 12u
+#define FUDE_LOOK_PRESS_COUNT (sizeof(fude_look_settings_presses) / sizeof(fude_look_settings_presses[0]))
+
+// The code version's button for press _k.
+RDE_INTERNAL rde_ui_button* fude_look_settings_button(fude_ui* _ui, u32 _k) {
+    const fude_side* _s = &_ui->side;
+    const u32        _i = fude_look_settings_presses[_k].i;
+    switch(fude_look_settings_presses[_k].what) {
+        case FUDE_LOOK_P_THEME:          return _s->themes[_i];
+        case FUDE_LOOK_P_WIDTH:          return _i == 0u ? _s->width_even : _s->width_pressure;
+        case FUDE_LOOK_P_PAPER:          return _s->paper_sizes[_i];
+        case FUDE_LOOK_P_UI_SIZE:        return _s->ui_sizes[_i];
+        case FUDE_LOOK_P_LANGUAGE:       return _s->languages[_i];
+        case FUDE_LOOK_P_LICENCES:       return _s->licences_button;
+        case FUDE_LOOK_P_LICENCES_CLOSE: return _s->licences_close;
+        case FUDE_LOOK_P_DATA:           return _s->data_button;
+        case FUDE_LOOK_P_DATA_CLOSE:     return _s->data_close;
+        case FUDE_LOOK_P_CLOSE:          return _s->settings_close;
+    }
+    return NULL;
+}
+
+// Presses (down at the press's frame, up two frames later) at the middle of press _k's button, in the mouse's space
+// (window units from the window's middle, Y up; the UI's canvas is window units from its bottom left).
+RDE_INTERNAL void fude_look_settings_click(fude_app* _app, u32 _k, b8 _down) {
+    rde_ui_button* _b = fude_look_settings_button(_app->ui, _k);
+    if(_b == NULL) {
+        rde_log_level(RDE_LOG_LEVEL_WARNING, "look: --settings-record needs the code version's Settings (--settings-code)");
+        return;
+    }
+    const rde_ui_node* _n      = rde_ui_button_as_node(_b);
+    const rde_vec_2F   _screen = fude_kit_screen_size(_app->window);
+    const f32          _x      = _n->rect.computed_position.x + _n->rect.computed_size.x * 0.5f - _screen.x * 0.5f;
+    const f32          _y      = _n->rect.computed_position.y + _n->rect.computed_size.y * 0.5f - _screen.y * 0.5f;
+    const rde_vec_2I   _at     = { (i32)rde_math_round_f32(_x), (i32)rde_math_round_f32(_y) };
+    if(_down) { rde_input_emulate_mouse_button_down_at(_app->window, RDE_MOUSE_BUTTON_B0, _at); }
+    else      { rde_input_emulate_mouse_button_up_at(_app->window, RDE_MOUSE_BUTTON_B0, _at); }
+}
+
+// Appends what Settings shows chosen and what is open to --settings-log's file: the line both versions must write
+// alike after each press.
+RDE_INTERNAL void fude_look_settings_state(fude_app* _app, u32 _k) {
+    rde_file* _f = rde_file_open(fude_look.settings_log, _k == 0u ? RDE_FILE_MODE_WRITE : RDE_FILE_MODE_APPEND);
+    if(_f == NULL) {
+        return;   // (RDE said why)
+    }
+    const fude_side* _s = &_app->ui->side;
+    rde_file_write_fmt(_f, "press %u: theme %d, language %s, width %d, paper %d, interface %d, settings %d, licences %d, data %d\n", _k,
+                       (i32)fude_theme_index(), rde_localization_language_code(fude_text_language()), (i32)_app->ink->width_mode,
+                       (i32)_app->canvas->paper_size, (i32)fude_app_ui_size(_app), _s->settings_open, _s->licences_open, _s->data_open);
+    rde_file_close(_f);
+}
+
+// The presses' sequence at frame _frame: the recording (or the replay) starts at frame 29, each press's click at its
+// frame, its state logged nine frames later (the scene's press is delivered a frame after its click; a language's
+// rebuild takes one more), and the app quits once the last is logged.
+RDE_INTERNAL void fude_look_settings_sequence(fude_app* _app, u32 _frame) {
+    if(fude_look.settings_record == NULL && fude_look.settings_replay == NULL) {
+        return;
+    }
+    if(_frame == 29u) {
+        if(fude_look.settings_record != NULL) { rde_input_record_start(fude_look.settings_record); }
+        else                                  { rde_input_replay_start(fude_look.settings_replay, _app->window); }
+    }
+    if(_frame < 30u) {
+        return;
+    }
+    const u32 _k  = (_frame - 30u) / FUDE_LOOK_PRESS_EVERY;
+    const u32 _in = (_frame - 30u) % FUDE_LOOK_PRESS_EVERY;
+    if(_k >= FUDE_LOOK_PRESS_COUNT) {
+        rde_input_record_stop();
+        rde_engine_set_running(false);
+        return;
+    }
+    if(fude_look.settings_record != NULL && (_in == 0u || _in == 2u)) {
+        fude_look_settings_click(_app, _k, _in == 0u);
+    }
+    if(_in == 9u && fude_look.settings_log != NULL) {
+        fude_look_settings_state(_app, _k);
+    }
+}
+
 // Moves the look on by a frame: counts it, does what the flags ask for at this frame, and takes the shot or quits.
 void fude_look_frame(fude_app* _app) {
     fude_clock_frame();   // During a screenshot the clock counts frames, not time (clock.h).
@@ -245,10 +355,15 @@ void fude_look_frame(fude_app* _app) {
         return;
     }
     const u32 _frame = ++fude_look.frames;
+    fude_look_settings_sequence(_app, _frame);
+    // --settings-rebuilds: Settings from data's theme changes timed, once it is open and laid out.
+    if(_frame == 25u && fude_look.settings_rebuilds > 0u) {
+        fude_settings_data_measure(_app->ui, fude_look.settings_rebuilds);
+    }
     // --settings-end: scrolled as far down as it goes (the scroll is held to the content's end), once laid out and
     // after --language's switch, which builds Settings again from its top.
     if(_frame == 20u && fude_look.settings_end) {
-        rde_ui_scroll_area_set_scroll(_app->ui->side.settings_body, (rde_vec_2F){ 0.0f, 1.0e9f });
+        fude_side_settings_scroll(_app->ui, 1.0e9f);
     }
     if(_frame == 12u && fude_look.language >= 0 && (u32)fude_look.language < FUDE_TEXT_LANGUAGES) {
         fude_text_set_language(FUDE_TEXT_LANGUAGE_LIST[fude_look.language].language);

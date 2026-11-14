@@ -17,6 +17,10 @@
 //                      screenshot taken from outside (the Simulator's)
 //   --side --faq --settings --licences=N --data --paper
 //   --settings-end     Settings scrolled to its end, where the app's own sections are
+//   --settings-code    Settings in code, in an app whose Settings come from data (settings_data.h)
+//   --settings-record=FILE  Settings' buttons pressed in turn (the code version's: with --settings-code), recorded
+//   --settings-replay=FILE  ...that recording played back, into either version   --settings-log=FILE  what each did
+//   --settings-rebuilds=N   N theme changes of Settings from data timed (the log; the measure build's too)
 //   --data-export=FILE --data-import=FILE [--data-replace] --deselect --trim-fonts
 //   --press=I,J,...  presses the top screen's row's buttons in turn   --language=N
 //   --rtl            the UI right to left, whatever the language

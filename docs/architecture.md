@@ -49,7 +49,8 @@ fude/drawing/            the drawing core: every app has it
                          something) row (a screen's buttons) filterbar notice
   app/                   the app shell: app (the screens' table, the pointer) · ui (the retained UI) and its parts:
                          toolbar side (the side panel, Settings; side_list its canvases' list; side_parts.h what
-                         the two share) pagemenu docbar crashcard readcard handwriting (Settings' Handwriting: ML
+                         the two share; settings_data Kana's Settings from a scene made in RDEditor, with
+                         FUDE_SETTINGS_DATA) pagemenu docbar crashcard readcard handwriting (Settings' Handwriting: ML
                          Kit's switch and its model) · library
                          import (Files, Photos, the document camera; import_ios.m, import_android.c) · page (writing
                          on the page) · session (opening and saving) · settings · documents · look (a developer's

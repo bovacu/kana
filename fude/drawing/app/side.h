@@ -24,7 +24,9 @@
 //   ...and at the bottom the version on the left and Settings on the right.
 // Settings is a card over everything: the theme (each shown in its own colours), the language (a flag and its name
 // each), pen width, paper, the interface's size, the app's own sections (extension.h), and About (the version and the
-// app's credits). Over Settings open Licences and Your data; over the panel opens FAQ & Contact.
+// app's credits). Over Settings open Licences and Your data; over the panel opens FAQ & Contact. An app built with
+// FUDE_SETTINGS_DATA has its Settings card from a scene instead (settings_data.h): this file still owns
+// what Settings' buttons do (fude_side_settings_press) and the rest of the panel.
 //
 // Where it sits: drawing/app. It is built on the UI's canvas (ui.h) with the kit (kit.h); the UI owns the fude_side
 // (fude_ui.side) and drives it (fude_side_update, fude_side_hit, fude_side_apply_theme). The session (session.c)
@@ -40,6 +42,11 @@
 // ===========================================================================
 
 #define FUDE_SIDE_WIDTH  300.0f   // The panel's width, in UI units.
+// Settings' card (and Licences' and Your data's, its size): FUDE_SIDE_CARD_W wide at most, FUDE_SIDE_MARGIN in from
+// the screen's sides, its rows FUDE_SIDE_CARD_MARGIN in from its own.
+#define FUDE_SIDE_MARGIN      16.0f
+#define FUDE_SIDE_CARD_W      580.0f
+#define FUDE_SIDE_CARD_MARGIN 20.0f
 // Text sizes, in the UI font's units (Slug draws an em about 1.31 times these).
 #define FUDE_SIDE_TITLE_PX      20.0f   // A card's title: Settings, Licences.
 #define FUDE_SIDE_CARD_TITLE_PX 17.0f   // A small card's title (a note's).
@@ -266,6 +273,27 @@ b8   fude_side_back(struct fude_ui* _ui);
 // Opens Settings, and over it Licences on document _licences unless that is negative (the developer launch options:
 // look.c).
 void fude_side_open_settings(struct fude_ui* _ui, i32 _licences);
+// Scrolls Settings' rows to _y from their top (the look harness's --settings-end and --scroll).
+void fude_side_settings_scroll(struct fude_ui* _ui, f32 _y);
+
+// What a button of Settings does, for Settings from data (settings_data.h), whose buttons are wired to it: the code
+// version's button's own handler, given the same value. THEME: a theme (FUDE_THEME_); LANGUAGE: a place in
+// FUDE_TEXT_LANGUAGE_LIST; WIDTH: 0 even, 1 the pen's pressure; PAPER: a FUDE_PAPER_SIZE_; UI_SIZE: 0 small, 1 medium,
+// 2 large; CLOSE, LICENCES and DATA: none (0).
+typedef enum {
+    FUDE_SIDE_PRESS_THEME = 0,
+    FUDE_SIDE_PRESS_LANGUAGE,
+    FUDE_SIDE_PRESS_WIDTH,
+    FUDE_SIDE_PRESS_PAPER,
+    FUDE_SIDE_PRESS_UI_SIZE,
+    FUDE_SIDE_PRESS_CLOSE,
+    FUDE_SIDE_PRESS_LICENCES,
+    FUDE_SIDE_PRESS_DATA
+} FUDE_SIDE_PRESS_;
+// Presses Settings' button _what (with _value, as above), as a tap on the code version's does.
+void fude_side_settings_press(struct fude_ui* _ui, FUDE_SIDE_PRESS_ _what, u32 _value);
+// About's text (the version and the build's date, the copyright, the app's credits), made with the panel.
+const c8* fude_side_about_text(void);
 
 // Your data, for the session (session.c). fude_side_take_data_request returns what was asked for, once
 // (FUDE_SIDE_DATA_NONE when nothing). fude_side_data_message sets the answer the card shows (copied; _bad shows it

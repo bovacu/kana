@@ -42,6 +42,22 @@ prints how many are missing), and the app then offers it with its flag
 apps keep Japanese. On the very first launch the app speaks the device's language
 if it is one of its five, English otherwise.
 
+THE SETTINGS FROM DATA: Kana's Settings card is a scene made in RDEditor, in
+fude's themes as an RDE theme (its project file's define.FUDE_SETTINGS_DATA;
+fude/drawing/app/settings_data.h says how; the other apps keep Settings in
+code). python3 tools/theme/build.py kana writes apps/kana/assets/ui/
+fude.rdetheme from fude/drawing/base/theme.c and kit.c's looks (don't edit it
+by hand; run it after a theme's colour changes). The scene, apps/kana/assets/
+ui/settings.rdescene, is made in the editor by apps/kana/tools/e2e/
+settings.lua, which RDE runs on a copy of the app (from RDE's folder, the
+editor built):
+  sh tools/editor/tests/e2e/run.sh settings --project=<kana>/apps/kana            # makes it, compares with Kana's
+  sh tools/editor/tests/e2e/run.sh settings --project=<kana>/apps/kana --write    # ...and puts it in Kana
+Its looks: --settings-code shows the code's card instead (a debug build), and
+--settings-record=FILE / --settings-replay=FILE / --settings-log=FILE press its
+buttons and say what each did, --settings-rebuilds=N times a theme's change of
+it (fude/drawing/app/look.h).
+
 THE BUILDS: every app is built by RDE's builder from its project file,
 apps/<app>/<app>.rdeproj (its sources, flags, assets, frameworks, packaging, on
 every platform; the format: ~/RDE/docs/docs/project_files.md), through one

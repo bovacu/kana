@@ -7,6 +7,7 @@
 #include "drawing/app/page.h"
 #include "drawing/app/session.h"
 #include "drawing/app/look.h"
+#include "drawing/app/settings_data.h"
 #include "drawing/widgets/notice.h"
 #include "drawing/app/readcard.h"
 #include "drawing/app/library.h"
@@ -317,6 +318,7 @@ RDE_INTERNAL void fude_shell_update(f32 _dt) {
     // language).
     static u32 _language_seen = 0;
     fude_ui_follow_language(&ui);
+    fude_settings_data_frame(_dt);   // (Settings from data: its scene's update, which delivers its buttons' presses)
     if(_language_seen != fude_text_revision()) {
         _language_seen = fude_text_revision();
         if(study.db != NULL) {

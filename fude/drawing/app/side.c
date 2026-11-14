@@ -10,6 +10,7 @@
 #include "drawing/base/icons.h"
 #include "drawing/base/text.h"
 #include "drawing/base/draw.h"
+#include "drawing/app/settings_data.h"
 
 // ===========================================================================
 // See side.h.
@@ -23,12 +24,10 @@
 // ===========================================================================
 
 // Layout, in UI units (side_parts.h has the gap and the notes' row, which the list shares).
-#define FUDE_SIDE_MARGIN    16.0f
 #define FUDE_SIDE_ROW_H     44.0f
 #define FUDE_SIDE_HEADER_H  30.0f     // A section's title.
 #define FUDE_SIDE_MENU_W    52.0f
 #define FUDE_SIDE_MENU_H    44.0f
-#define FUDE_SIDE_CARD_W    580.0f
 #define FUDE_SIDE_CARD_H    888.0f
 #define FUDE_SIDE_LICENCE_PX 11.0f    // Licences' text.
 #define FUDE_SIDE_NOTE_CARD (rde_vec_2F){ 540.0f, 196.0f }
@@ -79,6 +78,10 @@ RDE_INTERNAL u32 fude_side_section_count(const fude_ui* _ui) {
 // Shows the current choices in Settings: the app's sections, the pen's width mode, the paper size, the interface's
 // size and the language.
 RDE_INTERNAL void fude_side_refresh_settings(fude_ui* _ui) {
+    if(fude_settings_data_on()) {
+        fude_settings_data_refresh(_ui);   // (the app's sections' too, when they are built)
+        return;
+    }
     fude_side* _side = &_ui->side;
     for(u32 _i = 0; _i < fude_side_section_count(_ui); _i++) {
         fude_app_ext(_ui->app)->sections[_i].refresh(_ui, true);
@@ -209,7 +212,7 @@ RDE_INTERNAL RDE_UI_EVENT_RESULT_ fude_side_on_settings(rde_ui_node* _node, cons
     fude_ui* _ui = (fude_ui*)_user_data;
     _ui->side.open          = false;
     _ui->side.settings_open = true;
-    rde_ui_scroll_area_set_scroll(_ui->side.settings_body, (rde_vec_2F){ 0.0f, 0.0f });   // From its top.
+    fude_side_settings_scroll(_ui, 0.0f);   // From its top.
     fude_side_refresh_settings(_ui);
     fude_ui_update(_ui);
     return RDE_UI_EVENT_RESULT_CONSUME;
@@ -592,11 +595,20 @@ RDE_INTERNAL RDE_UI_EVENT_RESULT_ fude_side_on_licences(rde_ui_node* _node, cons
 void fude_side_open_settings(fude_ui* _ui, i32 _licences) {
     _ui->side.open          = false;
     _ui->side.settings_open = true;
-    rde_ui_scroll_area_set_scroll(_ui->side.settings_body, (rde_vec_2F){ 0.0f, 0.0f });   // From its top.
+    fude_side_settings_scroll(_ui, 0.0f);   // From its top.
     fude_side_refresh_settings(_ui);
     if(_licences >= 0 && _licences < (i32)fude_side_licence_count(_ui)) {
         _ui->side.licences_open = true;
         fude_side_licence_load(_ui, (u32)_licences);
+    }
+}
+
+// See the header.
+void fude_side_settings_scroll(fude_ui* _ui, f32 _y) {
+    if(fude_settings_data_on()) {
+        fude_settings_data_scroll(_y);
+    } else {
+        rde_ui_scroll_area_set_scroll(_ui->side.settings_body, (rde_vec_2F){ 0.0f, _y });
     }
 }
 
@@ -615,6 +627,22 @@ RDE_INTERNAL RDE_UI_EVENT_RESULT_ fude_side_on_licence_doc(rde_ui_node* _node, c
     const fude_side_button_ref* _ref = (const fude_side_button_ref*)_user_data;
     fude_side_licence_load(_ref->ui, _ref->value);
     return RDE_UI_EVENT_RESULT_CONSUME;
+}
+
+// See the header. Each press calls the code version's button's handler with what that button hands it (its ref, or
+// the UI), and no node or event, as Back does (fude_side_back).
+void fude_side_settings_press(fude_ui* _ui, FUDE_SIDE_PRESS_ _what, u32 _value) {
+    fude_side_button_ref _ref = { _ui, _value };
+    switch(_what) {
+        case FUDE_SIDE_PRESS_THEME:    fude_side_on_theme(NULL, NULL, &_ref); break;
+        case FUDE_SIDE_PRESS_LANGUAGE: fude_side_on_language(NULL, NULL, &_ref); break;
+        case FUDE_SIDE_PRESS_WIDTH:    (_value == 0u ? fude_side_on_width_even : fude_side_on_width_pressure)(NULL, NULL, _ui); break;
+        case FUDE_SIDE_PRESS_PAPER:    fude_side_paper_size(_ui, (FUDE_PAPER_SIZE_)_value); break;
+        case FUDE_SIDE_PRESS_UI_SIZE:  _ref.value = FUDE_UI_SIZE_SMALL + _value; fude_side_on_ui_size(NULL, NULL, &_ref); break;
+        case FUDE_SIDE_PRESS_CLOSE:    fude_side_on_settings_close(NULL, NULL, _ui); break;
+        case FUDE_SIDE_PRESS_LICENCES: fude_side_on_licences(NULL, NULL, _ui); break;
+        case FUDE_SIDE_PRESS_DATA:     fude_side_on_data(NULL, NULL, _ui); break;
+    }
 }
 
 // --- notes -----------------------------------------------------------------------------
@@ -1137,12 +1165,15 @@ RDE_INTERNAL void fude_side_layout(fude_ui* _ui) {
     // Settings: a card in the middle of the screen, its title at the top.
     const f32 _kw = rde_math_min_f32(FUDE_SIDE_CARD_W, _screen.x - 2.0f * FUDE_SIDE_MARGIN);
     const f32 _kh = rde_math_min_f32(FUDE_SIDE_CARD_H, _screen.y - (f32)(_insets.y + _insets.w) - 2.0f * FUDE_SIDE_MARGIN);
-    const f32 _m  = 20.0f;
+    const f32 _m  = FUDE_SIDE_CARD_MARGIN;
     const f32 _lw = _kw - 2.0f * _m;
-    fude_kit_modal_place(&_side->settings, _ui->window, (rde_vec_2F){ _screen.x * 0.5f, _screen.y * 0.5f }, (rde_vec_2F){ _kw, _kh });
-    fude_kit_place(rde_ui_label_as_node(_side->settings_title), (rde_vec_2F){ _m + _lw * 0.5f, _kh - 36.0f }, (rde_vec_2F){ _lw, 44.0f });
-
-    fude_side_layout_settings_body(_ui, _kw, _kh, _m, _lw);
+    if(fude_settings_data_on()) {
+        fude_settings_data_relayout(_ui);   // (the scene lays its card out: only what the code measures)
+    } else {
+        fude_kit_modal_place(&_side->settings, _ui->window, (rde_vec_2F){ _screen.x * 0.5f, _screen.y * 0.5f }, (rde_vec_2F){ _kw, _kh });
+        fude_kit_place(rde_ui_label_as_node(_side->settings_title), (rde_vec_2F){ _m + _lw * 0.5f, _kh - 36.0f }, (rde_vec_2F){ _lw, 44.0f });
+        fude_side_layout_settings_body(_ui, _kw, _kh, _m, _lw);
+    }
 
     fude_side_layout_data(_ui, _screen, _kw, _kh, _m, _lw);
 
@@ -1239,6 +1270,7 @@ void fude_side_forget(fude_ui* _ui) {
         rde_str_free(&fude_side_about);
     }
     fude_side_licence_free(_side);
+    fude_settings_data_forget(_ui);
 }
 
 // Builds what the panel holds, in _panel: the app's navigation, the notes' header and list, what a drag shows over the
@@ -1309,9 +1341,27 @@ RDE_INTERNAL void fude_side_create_panel_contents(fude_ui* _ui, rde_ui_node* _pa
     }
 }
 
+// Makes About's text (fude_side_about): the version and the build's date (one short line: the app's name, its version
+// and a date), the copyright, then the app's credits if it has any. The UI forgets the panel before it builds it
+// again, so this is made anew. The line's room is bound by what goes in it: a template of a few words, a version of a
+// few characters (version.h) and __DATE__'s 11, far under 256 bytes in every language.
+RDE_INTERNAL void fude_side_make_about(fude_ui* _ui) {
+    c8 _built[256];
+    FUDE_TEXTF(_built, FUDE_TEXT_ABOUT_BUILT, FUDE_TS(_ui->app->info->version), FUDE_TS(__DATE__));
+    fude_side_about = rde_str_new_fmt(rde_memory_allocator_get_default_std(), "%s\n%s", _built, FUDE_APP_COPYRIGHT);
+    if(_ui->app->info->credits < FUDE_TEXT_COUNT) {
+        rde_str_append_fmt(&fude_side_about, NULL, "\n\n%s", fude_text((FUDE_TEXT_)_ui->app->info->credits));
+    }
+}
+
+// See the header.
+const c8* fude_side_about_text(void) {
+    return rde_str_to_char_ptr(&fude_side_about);
+}
+
 // Builds Settings under _root: its card, its title, the body that scrolls (the theme, the language, the pen's width,
-// the paper's size, the interface's size, the app's sections and About), and its buttons (Close, Licences, Your data).
-// It also makes About's text (fude_side_about).
+// the paper's size, the interface's size, the app's sections and About, whose text fude_side_make_about made), and its
+// buttons (Close, Licences, Your data).
 RDE_INTERNAL void fude_side_create_settings(fude_ui* _ui, rde_ui_node* _root) {
     fude_side* _side = &_ui->side;
     // Settings, over everything; a tap on its backdrop closes it.
@@ -1353,16 +1403,6 @@ RDE_INTERNAL void fude_side_create_settings(fude_ui* _ui, rde_ui_node* _root) {
         fude_app_ext(_ui->app)->sections[_i].build(_ui, _body);
     }
 
-    // About: the version and the build's date (one short line: the app's name, its version and a date), the copyright,
-    // then the app's credits if it has any. The UI forgets the panel before it builds it again, so this is made anew.
-    // The line's room is bound by what goes in it: a template of a few words, a version of a few characters
-    // (version.h) and __DATE__'s 11, far under 256 bytes in every language.
-    c8 _built[256];
-    FUDE_TEXTF(_built, FUDE_TEXT_ABOUT_BUILT, FUDE_TS(_ui->app->info->version), FUDE_TS(__DATE__));
-    fude_side_about = rde_str_new_fmt(rde_memory_allocator_get_default_std(), "%s\n%s", _built, FUDE_APP_COPYRIGHT);
-    if(_ui->app->info->credits < FUDE_TEXT_COUNT) {
-        rde_str_append_fmt(&fude_side_about, NULL, "\n\n%s", fude_text((FUDE_TEXT_)_ui->app->info->credits));
-    }
     _side->about_text = fude_side_label(_ui, _body, rde_str_to_char_ptr(&fude_side_about), FUDE_SIDE_SMALL_PX);
     rde_ui_label_set_wrap(_side->about_text, true);
     // It is as tall as its lines, measured near enough; when it is a little short, the text shrinks rather than
@@ -1467,7 +1507,11 @@ void fude_side_create(fude_ui* _ui, rde_ui_node* _root) {
     // It is claimed back, so the OS leaves its rect alone.
     rde_ui_node_set_gesture_exclusive(rde_ui_button_as_node(_side->menu_button), true);
 
-    fude_side_create_settings(_ui, _root);
+    fude_side_make_about(_ui);
+    // Settings from data has no card here: its scene is loaded when it first opens (settings_data.h).
+    if(!fude_settings_data_on()) {
+        fude_side_create_settings(_ui, _root);
+    }
 
     fude_side_create_data(_ui, _root);
 
@@ -1510,6 +1554,9 @@ void fude_side_create(fude_ui* _ui, rde_ui_node* _root) {
 
     // Everything stays hidden until asked for (the cards are made hidden); the menu button shows with the page.
     rde_ui_node_set_active(rde_ui_button_as_node(_side->menu_button), false);
+    if(fude_settings_data_on()) {
+        fude_settings_data_attach(_ui);   // (Licences and Your data onto its scene, once it is loaded)
+    }
 
     fude_side_layout(_ui);
 }
@@ -1561,7 +1608,11 @@ void fude_side_update(fude_ui* _ui, b8 _full) {
         }
     }
     fude_kit_modal_show(&_side->panel, _side->open);
-    fude_kit_modal_show(&_side->settings, _side->settings_open);
+    if(fude_settings_data_on()) {
+        fude_settings_data_show(_ui, _side->settings_open);   // (and its sections' refresh)
+    } else {
+        fude_kit_modal_show(&_side->settings, _side->settings_open);
+    }
     if(!_side->settings_open && _side->licences_open) {
         _side->licences_open = false;
         fude_side_licence_free(_side);
@@ -1570,7 +1621,7 @@ void fude_side_update(fude_ui* _ui, b8 _full) {
     if(_side->licences_open) {
         fude_side_licence_scroll(_ui);
     }
-    for(u32 _i = 0; _side->settings_open && _i < fude_side_section_count(_ui); _i++) {
+    for(u32 _i = 0; _side->settings_open && !fude_settings_data_on() && _i < fude_side_section_count(_ui); _i++) {
         fude_app_ext(_ui->app)->sections[_i].refresh(_ui, false);   // What moves on by itself (ML Kit's download, say).
     }
     if(!_side->settings_open && _side->data_open) {
@@ -1636,7 +1687,7 @@ void fude_side_update(fude_ui* _ui, b8 _full) {
 // Whether _at is on the menu button, or anywhere while the panel, Settings or a card shows (the cards sit over those).
 b8 fude_side_hit(const fude_ui* _ui, rde_vec_2F _at) {
     const fude_side* _side = &_ui->side;
-    if(_side->panel.shown || _side->settings.shown || _side->note.shown || _side->licences.shown) {
+    if(_side->panel.shown || _side->settings.shown || fude_settings_data_shown() || _side->note.shown || _side->licences.shown) {
         return true;
     }
     return _side->_shown_menu &&
@@ -1645,6 +1696,41 @@ b8 fude_side_hit(const fude_ui* _ui, rde_vec_2F _at) {
 }
 
 // --- the theme ----------------------------------------------------------------------------
+
+// Restyles Settings' card, made in code (fude_side_create_settings), from theme _t.
+RDE_INTERNAL void fude_side_restyle_settings(fude_ui* _ui, const fude_theme* _t) {
+    fude_side* _side = &_ui->side;
+    fude_kit_modal_restyle(&_side->settings, 18.0f);
+    rde_ui_button* const _buttons[] = { _side->width_even, _side->width_pressure, _side->settings_close,
+                                        _side->paper_sizes[0], _side->paper_sizes[1], _side->paper_sizes[2],
+                                        _side->ui_sizes[0], _side->ui_sizes[1], _side->ui_sizes[2], _side->licences_button, _side->data_button };
+    for(u32 _i = 0; _i < sizeof(_buttons) / sizeof(_buttons[0]); _i++) {
+        fude_kit_restyle_button(_buttons[_i]);
+    }
+    fude_kit_button_primary(_side->settings_close);
+    rde_ui_scroll_area_set_background_color(_side->settings_body, (rde_color){ 0, 0, 0, 0 });
+    rde_ui_scroll_area_set_track_color(_side->settings_body, (rde_color){ 0, 0, 0, 0 });
+    rde_ui_scroll_area_set_thumb_colors(_side->settings_body, _t->grip, fude_theme_shade(_t->grip, 20), fude_theme_shade(_t->grip, 40));
+
+    // Each theme's button previews it in its own page and text colours; the current one is ringed in the accent.
+    for(u32 _i = 0; _i < FUDE_THEME_COUNT; _i++) {
+        const fude_theme* _other   = fude_theme_get((FUDE_THEME_)_i);
+        const b8          _current = (FUDE_THEME_)_i == fude_theme_index();
+        fude_kit_button_colors(_side->themes[_i], _other->page, _current ? 3.0f : 1.0f, _current ? _t->accent : _other->outline);
+        rde_ui_label_set_color(_side->themes[_i]->internal_label, _other->text);
+    }
+    rde_ui_label* const _headers[] = { _side->theme_label, _side->language_label, _side->about_label, _side->about_text };
+    for(u32 _i = 0; _i < sizeof(_headers) / sizeof(_headers[0]); _i++) {
+        rde_ui_label_set_color(_headers[_i], _t->text_soft);
+    }
+    rde_ui_label* const _texts[] = { _side->settings_title, _side->width_label, _side->paper_label, _side->ui_size_label };
+    for(u32 _i = 0; _i < sizeof(_texts) / sizeof(_texts[0]); _i++) {
+        rde_ui_label_set_color(_texts[_i], _t->text);
+    }
+    for(u32 _i = 0; _i < fude_side_section_count(_ui); _i++) {
+        fude_app_ext(_ui->app)->sections[_i].restyle(_ui);
+    }
+}
 
 // Restyles every widget of the panel, Settings and the cards from the active theme. Does nothing before it is built.
 void fude_side_apply_theme(fude_ui* _ui) {
@@ -1655,7 +1741,11 @@ void fude_side_apply_theme(fude_ui* _ui) {
     }
 
     fude_kit_modal_restyle(&_side->panel, 0.0f);
-    fude_kit_modal_restyle(&_side->settings, 18.0f);
+    if(fude_settings_data_on()) {
+        fude_settings_data_restyle(_ui);   // (the scene's theme takes its variant; its sections restyle)
+    } else {
+        fude_side_restyle_settings(_ui, _t);
+    }
 
     // The menu button: a small card on the page.
     fude_kit_button_colors(_side->menu_button, _t->surface, 1.0f, _t->outline);
@@ -1672,11 +1762,7 @@ void fude_side_apply_theme(fude_ui* _ui) {
             fude_kit_restyle_quiet(_quiet[_i]);
         }
     }
-    rde_ui_button* const _buttons[] = { _side->width_even, _side->width_pressure, _side->settings_close,
-                                        _side->paper_sizes[0], _side->paper_sizes[1], _side->paper_sizes[2],
-                                        _side->ui_sizes[0], _side->ui_sizes[1], _side->ui_sizes[2],
-                                        _side->licences_button, _side->licences_close,
-                                        _side->data_button, _side->data_export, _side->data_import, _side->data_cancel, _side->data_close,
+    rde_ui_button* const _buttons[] = { _side->licences_close, _side->data_export, _side->data_import, _side->data_cancel, _side->data_close,
                                         _side->faq_link, _side->faq_mail, _side->faq_close,
                                         _side->note_rename, _side->note_add, _side->note_add_folder, _side->note_delete, _side->note_cancel, _side->note_confirm };
     for(u32 _i = 0; _i < sizeof(_buttons) / sizeof(_buttons[0]); _i++) {
@@ -1685,7 +1771,6 @@ void fude_side_apply_theme(fude_ui* _ui) {
     for(u32 _i = 0; _i < fude_side_licence_count(_ui); _i++) {
         fude_kit_restyle_button(_side->licences_docs[_i]);
     }
-    fude_kit_button_primary(_side->settings_close);
     fude_kit_button_primary(_side->licences_close);
     fude_kit_button_primary(_side->data_close);
     fude_kit_button_primary(_side->faq_close);
@@ -1695,12 +1780,9 @@ void fude_side_apply_theme(fude_ui* _ui) {
     _side->_data_shown[0] = 1;   // So the answer line's colour is set again.
     fude_kit_modal_restyle(&_side->note, 18.0f);
     fude_kit_modal_restyle(&_side->licences, 18.0f);
-    rde_ui_scroll_area* const _scrolled[] = { _side->licences_text, _side->settings_body };
-    for(u32 _k = 0; _k < sizeof(_scrolled) / sizeof(_scrolled[0]); _k++) {
-        rde_ui_scroll_area_set_background_color(_scrolled[_k], (rde_color){ 0, 0, 0, 0 });
-        rde_ui_scroll_area_set_track_color(_scrolled[_k], (rde_color){ 0, 0, 0, 0 });
-        rde_ui_scroll_area_set_thumb_colors(_scrolled[_k], _t->grip, fude_theme_shade(_t->grip, 20), fude_theme_shade(_t->grip, 40));
-    }
+    rde_ui_scroll_area_set_background_color(_side->licences_text, (rde_color){ 0, 0, 0, 0 });
+    rde_ui_scroll_area_set_track_color(_side->licences_text, (rde_color){ 0, 0, 0, 0 });
+    rde_ui_scroll_area_set_thumb_colors(_side->licences_text, _t->grip, fude_theme_shade(_t->grip, 20), fude_theme_shade(_t->grip, 40));
     for(u32 _k = 0; _k < FUDE_SIDE_LICENCE_LINES; _k++) {
         rde_ui_label_set_color(_side->licences_lines[_k], _t->button_text);
     }
@@ -1720,33 +1802,21 @@ void fude_side_apply_theme(fude_ui* _ui) {
     rde_ui_image_set_style(_side->drag_ghost, RDE_UI_STATE_NORMAL, _ghost);
     rde_ui_label_set_color(_side->drag_ghost_label, _t->on_accent);
 
-    // Each theme's button previews it in its own page and text colours; the current one is ringed in the accent.
-    for(u32 _i = 0; _i < FUDE_THEME_COUNT; _i++) {
-        const fude_theme* _other   = fude_theme_get((FUDE_THEME_)_i);
-        const b8          _current = (FUDE_THEME_)_i == fude_theme_index();
-        fude_kit_button_colors(_side->themes[_i], _other->page, _current ? 3.0f : 1.0f, _current ? _t->accent : _other->outline);
-        rde_ui_label_set_color(_side->themes[_i]->internal_label, _other->text);
-    }
-
-    rde_ui_label* const _headers[] = { _side->nav_label, _side->theme_label, _side->language_label, _side->notes_label, _side->about_label };
+    rde_ui_label* const _headers[] = { _side->nav_label, _side->notes_label };
     for(u32 _i = 0; _i < sizeof(_headers) / sizeof(_headers[0]); _i++) {
         if(_headers[_i] != NULL) {
             rde_ui_label_set_color(_headers[_i], _t->text_soft);
         }
     }
-    rde_ui_label* const _texts[] = { _side->settings_title, _side->width_label, _side->paper_label, _side->ui_size_label, _side->note_title,
-                                     _side->licences_title, _side->data_title, _side->data_text, _side->faq_title, _side->faq_text };
+    rde_ui_label* const _texts[] = { _side->note_title, _side->licences_title, _side->data_title, _side->data_text, _side->faq_title, _side->faq_text };
     for(u32 _i = 0; _i < sizeof(_texts) / sizeof(_texts[0]); _i++) {
         rde_ui_label_set_color(_texts[_i], _t->text);
     }
-    rde_ui_label* const _soft[] = { _side->about_text, _side->note_body, _side->licences_copyright };
+    rde_ui_label* const _soft[] = { _side->note_body, _side->licences_copyright };
     for(u32 _i = 0; _i < sizeof(_soft) / sizeof(_soft[0]); _i++) {
         rde_ui_label_set_color(_soft[_i], _t->text_soft);
     }
     rde_ui_label_set_color(_side->version, _t->text_soft);
-    for(u32 _i = 0; _i < fude_side_section_count(_ui); _i++) {
-        fude_app_ext(_ui->app)->sections[_i].restyle(_ui);
-    }
 
     fude_side_refresh_settings(_ui);
 }
