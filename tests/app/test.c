@@ -4,8 +4,9 @@
 // clock stands still, tests/support/engine.c, so the frame's time is the same for every event). A drag that rested
 // before lifting still does not coast. And a finger the system takes away (RDE_EVENT_TYPE_MOBILE_TOUCH_CANCELED:
 // Android cancels a resting hand's touch as the pen comes down) is let go: before, the app followed it for good, and on
-// a screen where only the pen writes (the exam) no stroke was taken until the screen closed. The rest of the app (its
-// UI, page, toolbar) is not under test: stand-ins below.
+// a screen where only the pen writes (the exam) no stroke was taken until the screen closed. A pen's stroke that
+// Android takes at a screen edge for its back gesture is kept as far as it went. The rest of the app (its UI, page,
+// toolbar) is not under test: stand-ins below.
 #include "drawing/app/app.h"
 #include "drawing/app/ui.h"
 #include "drawing/app/page.h"
@@ -193,6 +194,35 @@ static void palm_cancelled_mid_stroke(void) {
     CHECK(_app.pointer == FUDE_POINTER_NONE && _sq.strokes == 1u && _sq.presses == 1u && _sq.cancels == 0u);
 }
 
+// A pen's stroke from the left and from the right edge of a tablet 800 units wide, each taken by Android for its back
+// gesture two moves in: RDE hands a contact the system cancels to the app as PEN_UP, then PROXIMITY_OUT (and drops the
+// Back that follows, so it never reaches fude_app_update: RDE's ui_pen_edges tests). The screen keeps what was
+// written until then as a stroke of its own, it is not told of a cancel, and the pen's next stroke is taken.
+static void pen_taken_at_the_edges(void) {
+    square_screen _sq;
+    rde_memset(&_sq, 0, sizeof(_sq));
+    fude_app _app;
+    rde_memset(&_app, 0, sizeof(_app));
+    _app.screens[0]   = (fude_screen_slot){ .vt = &SQUARE_SCREEN, .self = &_sq };
+    _app.screen_count = 1u;
+
+    const f32 _starts[2] = { -398.0f, 398.0f };
+    for(u32 _e = 0; _e < 2u; _e++) {
+        const f32 _in = _e == 0u ? 10.0f : -10.0f;
+        const f64 _t  = 1.0 + (f64)_e;
+        send(&_app, pen(RDE_EVENT_TYPE_PEN_DOWN, _starts[_e], 0.0f, _t));
+        send(&_app, pen(RDE_EVENT_TYPE_PEN_MOVED, _starts[_e] + _in, 0.0f, _t + 0.01));
+        send(&_app, pen(RDE_EVENT_TYPE_PEN_MOVED, _starts[_e] + _in * 2.0f, 0.0f, _t + 0.02));
+        CHECK(_app.pointer == FUDE_POINTER_PEN && _sq.writing);
+        send(&_app, pen(RDE_EVENT_TYPE_PEN_UP, _starts[_e] + _in * 2.0f, 0.0f, _t + 0.03));
+        send(&_app, pen(RDE_EVENT_TYPE_PEN_PROXIMITY_OUT, 0.0f, 0.0f, _t + 0.03));
+        CHECK(_app.pointer == FUDE_POINTER_NONE && !_sq.writing);
+        CHECK(_sq.strokes == _e * 2u + 1u && _sq.moves == _e * 5u + 2u && _sq.cancels == 0u);
+        pen_stroke(&_app, _starts[_e], 40.0f, _t + 0.5);   // (the next stroke, from the same edge)
+        CHECK(_sq.strokes == _e * 2u + 2u && _sq.moves == _e * 5u + 5u && _app.pointer == FUDE_POINTER_NONE);
+    }
+}
+
 // A list (no pointer_cancel, as the apps' lists): a quick touch the system cancels is no tap, and the next touch is
 // taken, and taps.
 static void list_touch_cancelled(void) {
@@ -252,6 +282,7 @@ int main(int _argc, char** _argv) {
 
     hand_cancelled_then_pen();
     palm_cancelled_mid_stroke();
+    pen_taken_at_the_edges();
     list_touch_cancelled();
 
     printf(fails ? "%d FAILURES\n" : "ALL PASSED\n", fails);

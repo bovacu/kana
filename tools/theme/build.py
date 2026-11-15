@@ -18,8 +18,9 @@
 #   whatever theme is on (theme_<name>, and theme_<name>_chosen ringed in the accent);
 # - its fonts are the app's: Roboto, with the app's script font (apps/<app>/<app>.c's script_font, then latin_font)
 #   as fallbacks, so the languages' names show in their own scripts;
-# - its numbers are the sizes Settings' words have (fude/drawing/app/side.h's FUDE_SIDE_*_PX). A UI node's text size
-#   is a whole number (RDE's §4: `size`), so 10.5 and 11.5 are written 10 and 11.
+# - its numbers are the sizes Settings' words have (fude/drawing/app/side.h's FUDE_SIDE_*_PX), 10.5 and 11.5 as they
+#   are: a UI node's text size may have a fraction, which Slug draws (RDE's `size` and `font_rendering`), and the
+#   looks' words are drawn from curves, as fude's own are (ui.c loads its fonts as Slug).
 import os, re, sys
 
 K = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -35,9 +36,9 @@ NUMBERS = [
     ('chip_radius', 999, 'a chip: round ends'),
     ('button_px', 13, "a button's words (kit.h's FUDE_KIT_TEXT_SCALE: 13 of the 32-pixel font)"),
     ('title_px', 20, "a card's title (FUDE_SIDE_TITLE_PX)"),
-    ('header_px', 10, "a section's header (FUDE_SIDE_HEADER_PX, 10.5)"),
+    ('header_px', 10.5, "a section's header (FUDE_SIDE_HEADER_PX)"),
     ('row_px', 14, "a setting's name (FUDE_SIDE_ROW_PX)"),
-    ('small_px', 11, "notes and the credits (FUDE_SIDE_SMALL_PX, 11.5)"),
+    ('small_px', 11.5, "notes and the credits (FUDE_SIDE_SMALL_PX)"),
     ('language_px', 11, "a language's name under its flag (side.c's fude_side_flag)"),
 ]
 
@@ -155,7 +156,7 @@ def write(app):
                           '%s_outline = %s' % (p, rgba(pt['outline']))]
     lines += ['', "// sizes, in UI units", '[numbers]']
     for name, value, why in NUMBERS:   # (rdef has no comment after a value: each goes on its own line)
-        lines += ['// ' + why, '%s = %d' % (name, value)]
+        lines += ['// ' + why, '%s = %g' % (name, value)]
     fallbacks = app_fonts(app)
     lines += ['', "// the app's UI font; its script's (and its Latin) font after it draw what Roboto lacks: the languages' names", '[fonts]',
               'body = ' + UI_FONT]
@@ -164,10 +165,12 @@ def write(app):
     lines += ['', "// rde_ui's roles, for what no look covers (a widget's inner parts)", '[palette]',
               'surface = $surface', 'raised = $surface_2', 'control = $grip', 'accent = $accent', 'on_accent = $on_accent',
               'text = $text', 'text_muted = $text_soft', 'corner_radius = $radius']
-    lines += ['', "// every button: kit.c's plain look (fude_kit_button, fude_kit_button_plain)", '[class.button]', 'font = $body', 'size = $button_px',
+    lines += ['', "// every button: kit.c's plain look (fude_kit_button, fude_kit_button_plain); its words from curves, as fude's are",
+              '[class.button]', 'font = $body', 'size = $button_px', 'font_rendering = slug',
               'normal.fill = $button', 'normal.text = $button_text', 'normal.radius = $radius', 'hovered.fill = $button_hovered',
               'pressed.fill = $button_pressed', 'disabled.fill = $button', 'disabled.text = $button_text_disabled']
-    lines += ['', "// every label: the text's colour (side.c's fude_side_label)", '[class.label]', 'font = $body', 'normal.text = $text']
+    lines += ['', "// every label: the text's colour (side.c's fude_side_label), from curves", '[class.label]', 'font = $body',
+              'font_rendering = slug', 'normal.text = $text']
     lines += ['', "// a scroll area shows what it holds and no box of its own (side.c clears its rows' background)", '[class.scroll_area]',
               'normal.fill = { 0, 0, 0, 0 }']
     lines += ['', "// --- kit.c's looks ---"]

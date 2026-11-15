@@ -219,6 +219,23 @@ A study app, with `apps/kana/kana.c`, `fude/study/app/shell.c`, `fude/drawing/ap
    was made. A tablet usually kills the app in the background instead, which is why the session saves on leaving and
    a second after each change.
 
+**The pen at the screen's edges (Android).** With gesture navigation, Android takes a swipe in from the left or the
+right edge for Back, a pen's as a finger's: a stroke that began in that strip was cut a few pixels in, and the app
+went back as the pen lifted. The apps do nothing about it; RDE keeps the edges the pen's
+(`rde_ui_set_gesture_pen_claim_enabled`, on by default, in `rde.h`):
+- The band of the edge around the pen is claimed from the system while the pen hovers near that edge, and follows it.
+  Android lets an app claim 200dp of each edge and no more, and decides as the pen lands, so the whole edge cannot be
+  claimed: the pen's hovering is what tells where. While the pen is at an edge its band replaces the claims of the
+  toolbar and the menu button on that edge (`rde_ui_node_set_gesture_exclusive`), which would use up the 200dp.
+- Where Android takes a stroke all the same (the pen landed before it was seen hovering), its Back is dropped inside
+  RDE, before `fude_app_update` reads the key: nothing closes. The stroke ends where Android cut it, and is kept;
+  Android gives no app the rest of a gesture it took.
+- A finger's back swipe and Back are as they were (except in the pen's band, 192dp of the edge, while the pen hovers
+  there).
+
+On a Samsung tablet the user can also turn on the system's own *Block gestures with S Pen* (Settings ▸ Display ▸
+Navigation bar ▸ More options). iPadOS has no back gesture, and the apps have no edge gesture of their own.
+
 **A canvas app** runs the same steps with the deep-zoom page in place of the ink page. Read it with
 `apps/infinote/infinote.c`, `fude/zoom/shell.c`, `fude/zoom/page.c` and `fude/zoom/page_frame.c` open
 (`docs/design/page_driver.md` follows the page further):

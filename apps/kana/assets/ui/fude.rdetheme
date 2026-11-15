@@ -327,12 +327,12 @@ chip_radius = 999
 button_px = 13
 // a card's title (FUDE_SIDE_TITLE_PX)
 title_px = 20
-// a section's header (FUDE_SIDE_HEADER_PX, 10.5)
-header_px = 10
+// a section's header (FUDE_SIDE_HEADER_PX)
+header_px = 10.5
 // a setting's name (FUDE_SIDE_ROW_PX)
 row_px = 14
-// notes and the credits (FUDE_SIDE_SMALL_PX, 11.5)
-small_px = 11
+// notes and the credits (FUDE_SIDE_SMALL_PX)
+small_px = 11.5
 // a language's name under its flag (side.c's fude_side_flag)
 language_px = 11
 
@@ -352,10 +352,11 @@ text = $text
 text_muted = $text_soft
 corner_radius = $radius
 
-// every button: kit.c's plain look (fude_kit_button, fude_kit_button_plain)
+// every button: kit.c's plain look (fude_kit_button, fude_kit_button_plain); its words from curves, as fude's are
 [class.button]
 font = $body
 size = $button_px
+font_rendering = slug
 normal.fill = $button
 normal.text = $button_text
 normal.radius = $radius
@@ -364,9 +365,10 @@ pressed.fill = $button_pressed
 disabled.fill = $button
 disabled.text = $button_text_disabled
 
-// every label: the text's colour (side.c's fude_side_label)
+// every label: the text's colour (side.c's fude_side_label), from curves
 [class.label]
 font = $body
+font_rendering = slug
 normal.text = $text
 
 // a scroll area shows what it holds and no box of its own (side.c clears its rows' background)
