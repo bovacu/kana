@@ -26,7 +26,7 @@ rm -f "$OUT/failed"
 case $(uname) in Darwin) RDE_LIB=${RDE_LIB:-$RDE/build/osx-silicon/debug/engine/lib} ;; *) RDE_LIB=${RDE_LIB:-$RDE/build/linux/debug/engine/lib} ;; esac
 if [ ! -f "$RDE_LIB/libRDE.dylib" ] && [ ! -f "$RDE_LIB/libRDE.so" ]; then
     echo "building the engine's library ($RDE_LIB)…"
-    (cd "$RDE" && ./builder --engine --debug) > "$OUT/engine.log" 2>&1 || { echo "the engine did not build: $OUT/engine.log" >&2; exit 2; }
+    (cd "$RDE" && ./rde --engine --debug) > "$OUT/engine.log" 2>&1 || { echo "the engine did not build: $OUT/engine.log" >&2; exit 2; }
 fi
 LINK="-L$RDE_LIB -lRDE -Wl,-rpath,$RDE_LIB"
 # A sanitizer's report ends the suite with exit 1, not abort(): an abort goes to macOS's crash reporter, which can hold

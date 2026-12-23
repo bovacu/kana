@@ -1,5 +1,15 @@
 // Copyright (c) 2026 Borja Vazquez Cuesta. All rights reserved.
 
+// Apple's headers come before RDE's, because rde.h's `any` macro would otherwise reach the availability attributes
+// in QuartzCore's headers (apply_to = any(...)), as Xcode 27's SDK writes them.
+#import <TargetConditionals.h>
+#if TARGET_OS_IOS && !TARGET_OS_SIMULATOR
+#import <Foundation/Foundation.h>
+#import <QuartzCore/QuartzCore.h>
+#import <MLKitCommon/MLKitCommon.h>
+#import <MLKitDigitalInkRecognition/MLKitDigitalInkRecognition.h>
+#endif
+
 #include "drawing/ink/mlkit.h"
 
 // ===========================================================================
@@ -12,11 +22,6 @@
 // ===========================================================================
 
 #if defined(RDE_PLATFORM_IOS) && !defined(RDE_PLATFORM_IOS_SIMULATOR)   // No Simulator build: mlkit.c stands in.
-
-#import <Foundation/Foundation.h>
-#import <QuartzCore/QuartzCore.h>
-#import <MLKitCommon/MLKitCommon.h>
-#import <MLKitDigitalInkRecognition/MLKitDigitalInkRecognition.h>
 
 #define FUDE_MLKIT_STROKE_GAP_MS 300   // Strokes keep no clock between them; each starts this many ms after the last.
 // The size of the answer's buffer, in bytes; candidates that do not fit are left out.

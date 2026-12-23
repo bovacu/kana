@@ -74,4 +74,4 @@ if [[ -d $JBR ]]; then
 fi
 
 cd $K
-exec $R/builder --file=$PROJECT --version=$VERSION "${SIGN[@]}" "$@"
+exec $R/rde --file=$PROJECT --version=$VERSION "${SIGN[@]}" "$@"
